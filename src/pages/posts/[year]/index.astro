@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getPublishedWriting, getPostUrl, formatDate, getExcerpt } from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedWriting();
+  const years = [...new Set(posts.map((p) => String(p.data.date.getUTCFullYear())))];
+  return years.map((year) => ({
+    params: { year },
+    props: {
+      year,
+      posts: posts.filter((p) => String(p.data.date.getUTCFullYear()) === year),
+    },
+  }));
+}
+
+const { year, posts } = Astro.props;
+---
+
+<BaseLayout title={`Posts from ${year}`} activeNav="archive">
+  <div class="mb-5">
+    <a href="/archive/" class="font-mono-ui text-xs hover:underline" style="color: var(--accent);">← Full Archive</a>
+  </div>
+  <header class="pb-6 mb-7 border-b" style="border-color: var(--border);">
+    <div class="font-mono-ui text-xs uppercase tracking-wider mb-1" style="color: var(--accent);">Yearly Archive</div>
+    <h1 class="font-display text-3xl sm:text-4xl font-bold">{year}</h1>
+  </header>
+
+  <div class="space-y-6 max-w-3xl">
+    {posts.map((post) => (
+      <article class="pb-6 border-b" style="border-color: var(--border);">
+        <div class="font-mono-ui text-xs mb-1" style="color: var(--muted);">{formatDate(post.data.date)}</div>
+        <h2 class="font-display text-xl font-semibold">
+          <a href={getPostUrl(post)} class="hover:underline" style="color: var(--ink); text-decoration-color: var(--accent);">
+            {post.data.title}
+          </a>
+        </h2>
+        <p class="mt-1.5 text-sm leading-relaxed" style="color: var(--muted);">{getExcerpt(post, 190)}</p>
+      </article>
+    ))}
+  </div>
+</BaseLayout>

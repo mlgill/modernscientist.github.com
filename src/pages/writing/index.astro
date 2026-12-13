@@ -1,0 +1,136 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  getPublishedWriting,
+  getPostUrl,
+  formatDate,
+  estimateReadingTime,
+  getExcerpt,
+} from '../../lib/posts';
+
+const posts = await getPublishedWriting();
+const notebookCount = posts.filter((p) => Boolean(p.data.notebook)).length;
+
+const tagCounts = new Map<string, number>();
+for (const p of posts) {
+  for (const t of p.data.tags) {
+    tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1);
+  }
+}
+const sortedTags = [...tagCounts.entries()]
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 10);
+---
+
+<BaseLayout title="Writing" description="All long-form articles, tutorials, and notebook essays on modernscientist.com." activeNav="writing">
+  <header class="pb-7 mb-7 border-b" style="border-color: var(--border);">
+    <div class="font-mono-ui text-xs uppercase tracking-wider mb-1.5" style="color: var(--accent);">
+      Long-Form Posts · {posts.length} Entries
+    </div>
+    <h1 class="font-display text-3xl sm:text-4xl font-bold" style="color: var(--ink);">
+      Writing
+    </h1>
+    <p class="mt-2 text-sm sm:text-base max-w-2xl" style="color: var(--muted);">
+      Deep dives into scientific computing, Python libraries, machine learning, hardware builds, and macOS automation.
+    </p>
+
+    <!-- Filter bar -->
+    <div class="mt-5 flex flex-wrap items-center gap-2" id="writing-filters">
+      <button
+        type="button"
+        data-filter="all"
+        class="filter-pill font-mono-ui text-xs px-2.5 py-1 rounded-full border cursor-pointer transition"
+        style="background-color: var(--accent); color: #FFFFFF; border-color: var(--accent);"
+      >
+        All ({posts.length})
+      </button>
+      <button
+        type="button"
+        data-filter="notebooks"
+        class="filter-pill font-mono-ui text-xs px-2.5 py-1 rounded-full border cursor-pointer transition"
+        style="border-color: var(--border); color: var(--muted);"
+      >
+        Notebooks ({notebookCount})
+      </button>
+      {sortedTags.map(([tag, count]) => (
+        <button
+          type="button"
+          data-filter={tag}
+          class="filter-pill font-mono-ui text-xs px-2.5 py-1 rounded-full border cursor-pointer transition"
+          style="border-color: var(--border); color: var(--muted);"
+        >
+          {tag} ({count})
+        </button>
+      ))}
+    </div>
+  </header>
+
+  <div class="space-y-6 max-w-3xl" id="writing-list">
+    {posts.map((post) => (
+      <article
+        class="writing-item pb-6 border-b"
+        style="border-color: var(--border);"
+        data-tags={post.data.tags.join('|')}
+        data-notebook={post.data.notebook ? 'true' : 'false'}
+      >
+        <div class="flex flex-wrap items-center gap-2 font-mono-ui text-xs mb-1.5" style="color: var(--muted);">
+          <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+          <span>·</span>
+          <span>{estimateReadingTime(post.body)}</span>
+          {post.data.notebook && (
+            <span class="px-1.5 py-0.5 rounded" style="background-color: var(--accent-soft); color: var(--accent);">
+              Jupyter Notebook
+            </span>
+          )}
+        </div>
+
+        <h2 class="font-display text-xl sm:text-2xl font-semibold leading-snug">
+          <a href={getPostUrl(post)} class="hover:underline" style="color: var(--ink); text-decoration-color: var(--accent);">
+            {post.data.title}
+          </a>
+        </h2>
+
+        <p class="mt-2 text-sm leading-relaxed" style="color: var(--muted);">
+          {getExcerpt(post, 210)}
+        </p>
+
+        {post.data.tags.length > 0 && (
+          <div class="mt-3 flex flex-wrap gap-1.5">
+            {post.data.tags.map((t) => (
+              <span class="font-mono-ui text-xs px-2 py-0.5 rounded" style="background-color: var(--surface); color: var(--muted);">
+                #{t}
+              </span>
+            ))}
+          </div>
+        )}
+      </article>
+    ))}
+  </div>
+
+  <script is:inline>
+    const pills = Array.from(document.querySelectorAll('.filter-pill'));
+    const items = Array.from(document.querySelectorAll('.writing-item'));
+
+    function applyFilter(filter) {
+      pills.forEach((btn) => {
+        const active = btn.dataset.filter === filter;
+        btn.style.backgroundColor = active ? 'var(--accent)' : 'transparent';
+        btn.style.color = active ? '#FFFFFF' : 'var(--muted)';
+        btn.style.borderColor = active ? 'var(--accent)' : 'var(--border)';
+      });
+
+      items.forEach((el) => {
+        const tags = (el.dataset.tags || '').split('|');
+        const isNb = el.dataset.notebook === 'true';
+        const show =
+          filter === 'all' ||
+          (filter === 'notebooks' ? isNb : tags.includes(filter));
+        el.style.display = show ? '' : 'none';
+      });
+    }
+
+    pills.forEach((btn) => {
+      btn.addEventListener('click', () => applyFilter(btn.dataset.filter || 'all'));
+    });
+  </script>
+</BaseLayout>

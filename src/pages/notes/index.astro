@@ -1,0 +1,62 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPublishedNotes, getNoteUrl, formatDate, slugifyTag } from '../../lib/posts';
+
+const notes = await getPublishedNotes();
+const renderedNotes = await Promise.all(
+  notes.map(async (note) => {
+    const { Content } = await render(note);
+    return { note, Content };
+  })
+);
+---
+
+<BaseLayout title="Lab Notes" description="Short field notes, code snippets, and tinkering logs on modernscientist.com." activeNav="notes">
+  <header class="pb-7 mb-8 border-b" style="border-color: var(--border);">
+    <div class="font-mono-ui text-xs uppercase tracking-wider mb-1.5" style="color: var(--accent-2);">
+      Field Notes &amp; Snippets · {notes.length} Entries
+    </div>
+    <h1 class="font-display text-3xl sm:text-4xl font-bold" style="color: var(--ink);">
+      Lab Notes
+    </h1>
+    <p class="mt-2 text-sm sm:text-base max-w-2xl" style="color: var(--muted);">
+      Shorter, lower-pressure jottings—useful shell commands, setup notes, small discoveries, and works in progress.
+    </p>
+  </header>
+
+  <div class="space-y-8 max-w-3xl">
+    {renderedNotes.map(({ note, Content }) => (
+      <article class="rounded-xl border p-6 sm:p-7" style="background-color: var(--surface-elevated); border-color: var(--border);">
+        <div class="flex flex-wrap items-center justify-between gap-2 font-mono-ui text-xs mb-2" style="color: var(--muted);">
+          <time datetime={note.data.date.toISOString()}>{formatDate(note.data.date, 'long')}</time>
+          <a href={getNoteUrl(note)} class="hover:underline" style="color: var(--accent);">Permalink →</a>
+        </div>
+
+        <h2 class="font-display text-xl sm:text-2xl font-bold mb-3">
+          <a href={getNoteUrl(note)} class="hover:underline" style="color: var(--ink); text-decoration-color: var(--accent);">
+            {note.data.title}
+          </a>
+        </h2>
+
+        <div class="prose prose-notebook max-w-none text-sm sm:text-base">
+          <Content />
+        </div>
+
+        {note.data.tags.length > 0 && (
+          <div class="mt-5 pt-4 border-t flex flex-wrap gap-1.5" style="border-color: var(--border);">
+            {note.data.tags.map((t) => (
+              <a
+                href={`/tags/${slugifyTag(t)}/`}
+                class="font-mono-ui text-xs px-2 py-0.5 rounded"
+                style="background-color: var(--surface); color: var(--muted);"
+              >
+                #{t}
+              </a>
+            ))}
+          </div>
+        )}
+      </article>
+    ))}
+  </div>
+</BaseLayout>
