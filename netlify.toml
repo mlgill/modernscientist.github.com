@@ -1,7 +1,7 @@
 [build]
   command = "npm run build && npm test"
   publish = "dist"
-  ignore = '[ -n "$CACHED_COMMIT_REF" ] && [ "$CACHED_COMMIT_REF" != "$COMMIT_REF" ] && git cat-file -e "$CACHED_COMMIT_REF^{commit}" 2>/dev/null && git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- . ":!README.md" ":!docs" ":!.github"'
+  ignore = '[ -n "$CACHED_COMMIT_REF" ] && [ "$CACHED_COMMIT_REF" != "$COMMIT_REF" ] && git cat-file -e "$CACHED_COMMIT_REF^{commit}" 2>/dev/null && git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- . ":!README.md" ":!docs" ":!.github" ":!draft-assets"'
 
 [build.environment]
   NODE_VERSION = "22"
@@ -15,6 +15,7 @@
     X-Frame-Options = "SAMEORIGIN"
     Strict-Transport-Security = "max-age=31536000; includeSubDomains"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://mlgill.github.io https://imgs.xkcd.com http://imgs.xkcd.com; media-src 'self' https://mlgill.github.io; font-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
 
 # Explicit revalidation for HTML routes
 [[headers]]
@@ -63,14 +64,24 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
-# Reasonable cache for static images, notebooks, and Pagefind search index
+# Reasonable cache for static images, notebooks, animation data, and Pagefind search index
 [[headers]]
   for = "/images/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
 
 [[headers]]
+  for = "/og-default.png"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
   for = "/notebooks/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/data/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
 
