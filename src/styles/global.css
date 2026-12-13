@@ -10,6 +10,7 @@
   --border: #E2D9C9;
   --accent: #1F6E58;
   --accent-hover: #175443;
+  --accent-fg: #FFFFFF;
   --accent-soft: rgba(31, 110, 88, 0.10);
   --accent-2: #B86B2B;
   --accent-2-soft: rgba(184, 107, 43, 0.12);
@@ -28,6 +29,7 @@ html.dark {
   --border: #34302A;
   --accent: #5EC2A2;
   --accent-hover: #7BD4B8;
+  --accent-fg: #141311;
   --accent-soft: rgba(94, 194, 162, 0.14);
   --accent-2: #E4A25B;
   --accent-2-soft: rgba(228, 162, 91, 0.14);
@@ -315,7 +317,7 @@ html.dark .astro-code span {
 
 .prose-notebook sup a[data-footnote-ref]:hover {
   background-color: var(--accent);
-  color: #FFFFFF;
+  color: var(--accent-fg);
 }
 
 .prose-notebook section.footnotes {

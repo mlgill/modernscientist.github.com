@@ -88,14 +88,14 @@ const years = [...yearMap.entries()].sort((a, b) => b[0] - a[0]);
                 <div class="flex items-center gap-1.5 shrink-0">
                   {entry.kind === 'writing' ? (
                     <span
-                      class="font-mono-ui text-[0.7rem] px-2 py-0.5 rounded font-medium"
+                      class="font-mono-ui text-xs px-2 py-0.5 rounded font-medium"
                       style="background-color: var(--accent-soft); color: var(--accent);"
                     >
                       Writing
                     </span>
                   ) : (
                     <span
-                      class="font-mono-ui text-[0.7rem] px-2 py-0.5 rounded font-medium"
+                      class="font-mono-ui text-xs px-2 py-0.5 rounded font-medium"
                       style="background-color: var(--accent-2-soft); color: var(--accent-2);"
                     >
                       Lab Note
@@ -103,7 +103,7 @@ const years = [...yearMap.entries()].sort((a, b) => b[0] - a[0]);
                   )}
                   {entry.notebook && (
                     <span
-                      class="font-mono-ui text-[0.7rem] px-1.5 py-0.5 rounded border"
+                      class="font-mono-ui text-xs px-1.5 py-0.5 rounded border"
                       style="border-color: var(--border); background-color: var(--surface); color: var(--muted);"
                     >
                       .ipynb
