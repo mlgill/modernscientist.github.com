@@ -107,18 +107,9 @@ Note content in Markdown...
 
 ## Deploying on Netlify
 
-Netlify's **Starter (Free) tier** covers custom domains with automatic HTTPS, build minutes, and pull request Deploy Previews with no paid plan required.
+[`modernscientist.com`](https://modernscientist.com) is hosted on Netlify's **Starter (Free) tier** with automatic HTTPS and continuous deployment configured in [`netlify.toml`](./netlify.toml):
 
-1. Sign in to [Netlify](https://app.netlify.com/) and choose **Add new site → Import an existing project → GitHub**.
-2. Select `mlgill/modernscientist.github.com`.
-3. Netlify auto-detects [`netlify.toml`](./netlify.toml) (`npm run build`, publish directory `dist`, `NODE_VERSION = "22"`). Set the **Production branch** to `master`.
-4. Under **Site configuration → Build & deploy → Continuous deployment**, verify **Deploy Previews** are enabled so every pull request gets an automatic preview URL.
-5. Under **Domain management**, add `modernscientist.com` as a custom domain.
-
-### Cutting over DNS from GitHub Pages
-
-Before changing DNS, confirm the site loads cleanly on the temporary `*.netlify.app` preview URL:
-
-1. In your DNS provider, replace the existing GitHub Pages `A`/`ALIAS` records for `modernscientist.com` (and the optional `www` `CNAME`, if configured) with the target values shown under Netlify **Domain management**.
-2. Wait for DNS propagation; Netlify provisions and renews the Let's Encrypt TLS certificate automatically once the domain resolves.
-3. Once `https://modernscientist.com` serves the Netlify deployment, you can disable GitHub Pages in the repository's **Settings → Pages** (leaving `public/CNAME` is harmless, or it can be removed afterward).
+- **Automatic production deploys & PR previews:** Pushes to `master` deploy directly to production, and pull requests automatically generate Netlify Deploy Previews.
+- **Verified build gate:** Netlify runs `npm run build && npm test` (publishing `dist/` with `NODE_VERSION = "22"`), so every preview and production deploy is gated on [`scripts/verify-build.mjs`](./scripts/verify-build.mjs).
+- **Build-credit optimization:** The `[build] ignore` rule skips Netlify builds when commits only touch `README.md`, `docs/`, or `.github/`.
+- **Headers & redirects:** [`netlify.toml`](./netlify.toml) configures security headers (`HSTS`, `Permissions-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`), `must-revalidate` caching for HTML routes, immutable 1-year caching for `/_astro/*`, and 301 redirects from legacy Pelican URLs.
