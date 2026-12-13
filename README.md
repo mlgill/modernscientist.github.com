@@ -81,7 +81,15 @@ Production deployments and pull request **Deploy Previews** are handled by **Net
 Netlify's **Free (Starter) tier** is plenty for this static site—no paid upgrade is needed. It includes custom domains with automatic HTTPS, generous bandwidth/build minutes, and automatic PR Deploy Previews.
 
 1. Sign in to [Netlify](https://app.netlify.com/) and select **Add new site → Import an existing project → GitHub**.
-2. Choose this repository (`modernscientist.com`).
+2. Choose this repository (`mlgill/modernscientist.github.com`).
 3. Netlify automatically reads [`netlify.toml`](./netlify.toml) (`npm run build`, publish directory `dist`, `NODE_VERSION = "22"`). Set the **Production branch** to `master`.
 4. Under **Site configuration → Build & deploy → Continuous deployment**, verify **Deploy Previews** are enabled so every pull request gets an automatic preview URL.
-5. Under **Domain management**, add `modernscientist.com` as a custom domain and follow Netlify's DNS instructions (Netlify handles TLS/HTTPS certificate provisioning automatically).
+5. Under **Domain management**, add `modernscientist.com` as a custom domain.
+
+#### Cutting Over DNS from GitHub Pages
+
+Because `modernscientist.com` is currently served by GitHub Pages, complete the DNS cutover after verifying the site on your temporary `*.netlify.app` URL:
+
+1. In your DNS provider, replace the existing GitHub Pages `A`/`ALIAS` records for `modernscientist.com` (and `CNAME` for `www`, if configured) with the Netlify DNS target shown under **Domain management**.
+2. Wait for DNS propagation; Netlify will automatically provision and renew a Let's Encrypt TLS certificate once the domain resolves to Netlify.
+3. After confirming `https://modernscientist.com` serves the Netlify deployment, you can disable GitHub Pages in the GitHub repository's **Settings → Pages** (leaving `public/CNAME` is harmless, or it can be removed later).
