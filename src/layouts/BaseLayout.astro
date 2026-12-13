@@ -33,7 +33,9 @@ const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, Astro.site).to
     <meta name="description" content={description} />
     <meta name="author" content="Michelle Lynn Gill" />
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    <!-- Active NMR spin-relaxation SVG favicon (swap href to /favicon-spectroscopic.svg or /favicon-warm-paper.svg to experiment) -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon" type="image/png" href="/favicon.png" />
     <link rel="alternate" type="application/rss+xml" title="modernscientist RSS Feed" href="/rss.xml" />
 
     <!-- OpenGraph -->
