@@ -29,10 +29,10 @@ flowchart TD
     P --> T["npm test (scripts/verify-build.mjs)"]
     T --> N["Netlify"]
     N -->|"Pull requests"| PR["PR Deploy Previews"]
-    N -->|"Push to master"| PROD["Production deploy to modernscientist.com"]
+    N -->|"Push to main"| PROD["Production deploy to modernscientist.com"]
 ```
 
-GitHub Actions ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) also runs `npm ci`, `npm run build`, and `npm test` (`scripts/verify-build.mjs`) on pull requests and pushes to `master` and `reboot/*`.
+GitHub Actions ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) also runs `npm ci`, `npm run build`, and `npm test` (`scripts/verify-build.mjs`) on pull requests and pushes to `main`.
 
 ## Requirements
 
@@ -109,7 +109,7 @@ Note content in Markdown...
 
 [`modernscientist.com`](https://modernscientist.com) is hosted on Netlify's **Starter (Free) tier** with automatic HTTPS and continuous deployment configured in [`netlify.toml`](./netlify.toml):
 
-- **Automatic production deploys & PR previews:** Pushes to `master` deploy directly to production, and pull requests automatically generate Netlify Deploy Previews.
+- **Automatic production deploys & PR previews:** Pushes to `main` deploy directly to production, and pull requests automatically generate Netlify Deploy Previews.
 - **Verified build gate:** Netlify runs `npm run build && npm test` (publishing `dist/` with `NODE_VERSION = "22"`), so every preview and production deploy is gated on [`scripts/verify-build.mjs`](./scripts/verify-build.mjs).
 - **Build-credit optimization:** The `[build] ignore` rule skips Netlify builds when commits only touch `README.md`, `docs/`, or `.github/`.
 - **Headers & redirects:** [`netlify.toml`](./netlify.toml) configures security headers (`HSTS`, `Permissions-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`), `must-revalidate` caching for HTML routes, immutable 1-year caching for `/_astro/*`, and 301 redirects from legacy Pelican URLs.
