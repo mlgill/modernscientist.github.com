@@ -55,6 +55,8 @@ export function formatDate(date: Date, style: 'long' | 'short' | 'mono' = 'short
 export function estimateReadingTime(body: string | undefined): string {
   if (!body) return '2 min read';
   const cleaned = body
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/```[\s\S]*?```/g, ' code ')
     .replace(/\s+/g, ' ')

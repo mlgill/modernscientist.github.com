@@ -32,3 +32,6 @@ jobs:
 
       - name: Build site and search index
         run: npm run build
+
+      - name: Verify build output
+        run: npm test

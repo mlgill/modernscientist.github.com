@@ -40,7 +40,7 @@ const sortedTags = [...tagCounts.entries()]
         type="button"
         data-filter="all"
         class="filter-pill font-mono-ui text-xs px-2.5 py-1 rounded-full border cursor-pointer transition"
-        style="background-color: var(--accent); color: #FFFFFF; border-color: var(--accent);"
+        style="background-color: var(--accent); color: var(--accent-fg); border-color: var(--accent);"
       >
         All ({posts.length})
       </button>
@@ -115,7 +115,7 @@ const sortedTags = [...tagCounts.entries()]
       pills.forEach((btn) => {
         const active = btn.dataset.filter === filter;
         btn.style.backgroundColor = active ? 'var(--accent)' : 'transparent';
-        btn.style.color = active ? '#FFFFFF' : 'var(--muted)';
+        btn.style.color = active ? 'var(--accent-fg)' : 'var(--muted)';
         btn.style.borderColor = active ? 'var(--accent)' : 'var(--border)';
       });
 

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && npx pagefind --site dist",
+    "test": "node scripts/verify-build.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },
