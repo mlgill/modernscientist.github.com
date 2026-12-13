@@ -3,6 +3,7 @@ import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
+import KatexStyles from '../components/KatexStyles.astro';
 
 interface Props {
   title?: string;
@@ -44,14 +45,12 @@ const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, Astro.site).to
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:site_name" content="modernscientist" />
+    <meta property="og:image" content={new URL('/og-default.png', Astro.site).toString()} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
 
-    {hasMath && (
-      <link
-        rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css"
-        crossorigin="anonymous"
-      />
-    )}
+    {hasMath && <KatexStyles />}
 
     <!-- Prevent dark-mode flash -->
     <script is:inline>
