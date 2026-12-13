@@ -1,0 +1,120 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getAllPublishedEntries, formatDate, type PublishedEntry } from '../lib/posts';
+
+const entries = await getAllPublishedEntries();
+const writingCount = entries.filter((e) => e.kind === 'writing').length;
+const noteCount = entries.filter((e) => e.kind === 'note').length;
+
+const yearMap = new Map<number, PublishedEntry[]>();
+for (const entry of entries) {
+  const year = entry.date.getUTCFullYear();
+  const list = yearMap.get(year);
+  if (list) list.push(entry);
+  else yearMap.set(year, [entry]);
+}
+
+const years = [...yearMap.entries()].sort((a, b) => b[0] - a[0]);
+---
+
+<BaseLayout
+  title="Archive"
+  description="Complete chronological archive of Writing posts and Lab Notes on modernscientist.com."
+  activeNav="archive"
+>
+  <header class="pb-7 mb-8 border-b" style="border-color: var(--border);">
+    <div class="font-mono-ui text-xs uppercase tracking-wider mb-1.5" style="color: var(--accent);">
+      Chronological Index · {entries.length} Entries ({writingCount} Writing · {noteCount} Lab {noteCount === 1 ? 'Note' : 'Notes'})
+    </div>
+    <h1 class="font-display text-3xl sm:text-4xl font-bold" style="color: var(--ink);">
+      Archive
+    </h1>
+    <p class="mt-2 text-sm sm:text-base max-w-2xl" style="color: var(--muted);">
+      Every published Writing post and Lab Note from 2012 onward, grouped by year.
+    </p>
+
+    <!-- Jump to year -->
+    <nav aria-label="Jump to year" class="mt-5 flex flex-wrap items-center gap-2">
+      {years.map(([year, yearEntries]) => (
+        <a
+          href={`#year-${year}`}
+          class="font-mono-ui text-xs px-2.5 py-1 rounded-full border transition hover:opacity-80 inline-flex items-center gap-1.5"
+          style="border-color: var(--border); background-color: var(--surface); color: var(--ink);"
+        >
+          <span>{year}</span>
+          <span style="color: var(--muted);">({yearEntries.length})</span>
+        </a>
+      ))}
+    </nav>
+  </header>
+
+  <div class="space-y-10 max-w-3xl">
+    {years.map(([year, yearEntries]) => (
+      <section id={`year-${year}`} class="scroll-mt-8">
+        <div class="flex items-baseline justify-between gap-4 pb-2.5 mb-3 border-b" style="border-color: var(--border);">
+          <h2 class="font-display text-2xl font-bold" style="color: var(--ink);">
+            <a href={`#year-${year}`} class="hover:opacity-80 transition">
+              {year}
+            </a>
+          </h2>
+          <span class="font-mono-ui text-xs" style="color: var(--muted);">
+            {yearEntries.length} {yearEntries.length === 1 ? 'entry' : 'entries'}
+          </span>
+        </div>
+
+        <ul>
+          {yearEntries.map((entry) => (
+            <li
+              class="py-3.5 flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-5 border-b last:border-b-0"
+              style="border-color: var(--border);"
+            >
+              <time
+                datetime={entry.date.toISOString()}
+                class="font-mono-ui text-xs shrink-0 sm:w-24 tabular-nums"
+                style="color: var(--muted);"
+              >
+                {formatDate(entry.date, 'mono')}
+              </time>
+
+              <div class="flex-1 min-w-0 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1.5">
+                <a
+                  href={entry.url}
+                  class="font-display text-base sm:text-[1.05rem] font-semibold leading-snug hover:underline"
+                  style="color: var(--ink); text-decoration-color: var(--accent);"
+                >
+                  {entry.title}
+                </a>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                  {entry.kind === 'writing' ? (
+                    <span
+                      class="font-mono-ui text-xs px-2 py-0.5 rounded font-medium"
+                      style="background-color: var(--accent-soft); color: var(--accent);"
+                    >
+                      Writing
+                    </span>
+                  ) : (
+                    <span
+                      class="font-mono-ui text-xs px-2 py-0.5 rounded font-medium"
+                      style="background-color: var(--accent-2-soft); color: var(--accent-2);"
+                    >
+                      Lab Note
+                    </span>
+                  )}
+                  {entry.notebook && (
+                    <span
+                      class="font-mono-ui text-xs px-1.5 py-0.5 rounded border"
+                      style="border-color: var(--border); background-color: var(--surface); color: var(--muted);"
+                    >
+                      .ipynb
+                    </span>
+                  )}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllPublishedEntries, getTagGroups } from '../../lib/posts';
+
+const [entries, tagGroups] = await Promise.all([getAllPublishedEntries(), getTagGroups()]);
+---
+
+<BaseLayout
+  title="Tags"
+  description="Browse all Writing posts and Lab Notes by topic tag on modernscientist.com."
+>
+  <header class="pb-7 mb-8 border-b" style="border-color: var(--border);">
+    <div class="font-mono-ui text-xs uppercase tracking-wider mb-1.5" style="color: var(--accent);">
+      Topics &amp; Labels · {tagGroups.length} Tags · {entries.length} Entries
+    </div>
+    <h1 class="font-display text-3xl sm:text-4xl font-bold" style="color: var(--ink);">
+      Tags
+    </h1>
+    <p class="mt-2 text-sm sm:text-base max-w-2xl" style="color: var(--muted);">
+      Topics across both long-form <a href="/writing/" class="underline underline-offset-3" style="color: var(--ink);">Writing</a> and shorter <a href="/notes/" class="underline underline-offset-3" style="color: var(--ink);">Lab Notes</a>, sorted by frequency.
+    </p>
+  </header>
+
+  <section aria-label="All tags" class="max-w-4xl">
+    <ul class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+      {tagGroups.map((group) => (
+        <li>
+          <a
+            href={`/tags/${group.slug}/`}
+            class="group flex items-center justify-between gap-3 px-4 py-3 rounded-lg border transition hover:opacity-85"
+            style="background-color: var(--surface-elevated); border-color: var(--border);"
+          >
+            <span class="font-mono-ui text-sm font-medium truncate group-hover:underline" style="color: var(--ink); text-decoration-color: var(--accent);">
+              #{group.name}
+            </span>
+            <span
+              class="font-mono-ui text-xs px-2 py-0.5 rounded-full shrink-0"
+              style="background-color: var(--surface); color: var(--muted);"
+            >
+              {group.count}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

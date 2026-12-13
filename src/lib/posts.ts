@@ -72,7 +72,7 @@ export function slugifyTag(tag: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-export function getExcerpt(post: WritingEntry, maxLen = 200): string {
+export function getExcerpt(post: WritingEntry | NoteEntry, maxLen = 200): string {
   if (post.data.summary) return post.data.summary;
   const body = (post.body || '')
     .replace(/<[^>]+>/g, ' ')
@@ -84,4 +84,92 @@ export function getExcerpt(post: WritingEntry, maxLen = 200): string {
     .trim();
   if (body.length <= maxLen) return body;
   return body.slice(0, maxLen - 1).replace(/\s+\S*$/, '') + '…';
+}
+
+export interface PublishedEntry {
+  kind: 'writing' | 'note';
+  title: string;
+  date: Date;
+  url: string;
+  tags: string[];
+  excerpt: string;
+  readingTime: string;
+  notebook?: string;
+}
+
+export async function getAllPublishedEntries(): Promise<PublishedEntry[]> {
+  const [writing, notes] = await Promise.all([getPublishedWriting(), getPublishedNotes()]);
+
+  const writingEntries: PublishedEntry[] = writing.map((post) => ({
+    kind: 'writing',
+    title: post.data.title,
+    date: post.data.date,
+    url: getPostUrl(post),
+    tags: post.data.tags,
+    excerpt: getExcerpt(post, 200),
+    readingTime: estimateReadingTime(post.body),
+    notebook: post.data.notebook,
+  }));
+
+  const noteEntries: PublishedEntry[] = notes.map((note) => ({
+    kind: 'note',
+    title: note.data.title,
+    date: note.data.date,
+    url: getNoteUrl(note),
+    tags: note.data.tags,
+    excerpt: getExcerpt(note, 200),
+    readingTime: estimateReadingTime(note.body),
+  }));
+
+  return [...writingEntries, ...noteEntries].sort((a, b) => {
+    const diff = b.date.getTime() - a.date.getTime();
+    if (diff !== 0) return diff;
+    return a.title.localeCompare(b.title);
+  });
+}
+
+export interface TagGroup {
+  slug: string;
+  name: string;
+  count: number;
+  writingCount: number;
+  noteCount: number;
+  entries: PublishedEntry[];
+}
+
+export async function getTagGroups(): Promise<TagGroup[]> {
+  const entries = await getAllPublishedEntries();
+  const map = new Map<string, TagGroup>();
+
+  for (const entry of entries) {
+    const seenSlugs = new Set<string>();
+    for (const rawTag of entry.tags) {
+      const slug = slugifyTag(rawTag);
+      if (!slug || seenSlugs.has(slug)) continue;
+      seenSlugs.add(slug);
+
+      let group = map.get(slug);
+      if (!group) {
+        group = {
+          slug,
+          name: rawTag,
+          count: 0,
+          writingCount: 0,
+          noteCount: 0,
+          entries: [],
+        };
+        map.set(slug, group);
+      }
+
+      group.count += 1;
+      if (entry.kind === 'writing') group.writingCount += 1;
+      else group.noteCount += 1;
+      group.entries.push(entry);
+    }
+  }
+
+  return [...map.values()].sort((a, b) => {
+    if (b.count !== a.count) return b.count - a.count;
+    return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+  });
 }

@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page Not Found"
+  description="The page you were looking for could not be found on modernscientist.com."
+>
+  <section class="max-w-2xl py-6 sm:py-10">
+    <div class="rounded-xl border p-6 sm:p-9" style="background-color: var(--surface); border-color: var(--border);">
+      <div class="font-mono-ui text-xs uppercase tracking-wider font-semibold mb-2" style="color: var(--accent-2);">
+        Error 404 · Entry Missing
+      </div>
+      <h1 class="font-display text-3xl sm:text-4xl font-bold leading-tight" style="color: var(--ink);">
+        This page isn’t in the notebook.
+      </h1>
+      <p class="mt-3 text-sm sm:text-base leading-relaxed" style="color: var(--muted);">
+        The URL you followed may have moved, been typed incorrectly, or never existed. Try searching the archive or jumping to one of the main sections below.
+      </p>
+
+      <div class="mt-6 flex flex-wrap items-center gap-2.5">
+        <a
+          href="/"
+          class="font-mono-ui text-xs px-4 py-2 rounded-md font-medium transition hover:opacity-85"
+          style="background-color: var(--accent); color: var(--accent-fg);"
+        >
+          ← Back Home
+        </a>
+        <a
+          href="/search/"
+          class="font-mono-ui text-xs px-4 py-2 rounded-md border font-medium transition hover:opacity-85"
+          style="background-color: var(--surface-elevated); border-color: var(--border); color: var(--ink);"
+        >
+          Search Site
+        </a>
+      </div>
+
+      <nav aria-label="Helpful destinations" class="mt-7 pt-5 border-t flex flex-wrap items-center gap-x-5 gap-y-2 font-mono-ui text-xs" style="border-color: var(--border);">
+        <a href="/" class="hover:underline" style="color: var(--accent);">Home</a>
+        <a href="/writing/" class="hover:underline" style="color: var(--accent);">Writing</a>
+        <a href="/notes/" class="hover:underline" style="color: var(--accent);">Lab Notes</a>
+        <a href="/archive/" class="hover:underline" style="color: var(--accent);">Archive</a>
+        <a href="/search/" class="hover:underline" style="color: var(--accent);">Search</a>
+      </nav>
+    </div>
+  </section>
+</BaseLayout>
