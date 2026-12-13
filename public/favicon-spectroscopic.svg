@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="nmr-peak-grad" x1="0" y1="12" x2="0" y2="54" gradientUnits="userSpaceOnUse">
+    <linearGradient id="nmr-peak-grad" x1="0" y1="54" x2="0" y2="12" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#2563EB" />
       <stop offset="60%" stop-color="#2DD4BF" />
       <stop offset="100%" stop-color="#FBBF24" />
