@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Search"
+  description="Full-text search across all Writing posts and Lab Notes on modernscientist.com."
+  activeNav="search"
+>
+  <header class="pb-7 mb-8 border-b" style="border-color: var(--border);">
+    <div class="font-mono-ui text-xs uppercase tracking-wider mb-1.5" style="color: var(--accent);">
+      Full-Text Index · Pagefind
+    </div>
+    <h1 class="font-display text-3xl sm:text-4xl font-bold" style="color: var(--ink);">
+      Search
+    </h1>
+    <p class="mt-2 text-sm sm:text-base max-w-2xl" style="color: var(--muted);">
+      Search across every Writing post and Lab Note. You can also press <kbd class="font-mono-ui text-xs px-1.5 py-0.5 rounded border" style="background-color: var(--surface); border-color: var(--border); color: var(--ink);">⌘K</kbd> from any page.
+    </p>
+  </header>
+
+  <section class="max-w-3xl">
+    <div
+      id="pagefind-search-card"
+      class="rounded-xl border p-5 sm:p-6"
+      style="background-color: var(--surface); border-color: var(--border);"
+    >
+      <div id="pagefind-search"></div>
+
+      <div id="pagefind-fallback" class="hidden space-y-3 py-2">
+        <div class="font-mono-ui text-xs uppercase tracking-wider font-semibold" style="color: var(--accent-2);">
+          Search Index Not Built Yet
+        </div>
+        <p class="text-sm leading-relaxed" style="color: var(--muted);">
+          Full-text search is powered by Pagefind and generated during the production build (<code class="font-mono-ui text-xs px-1.5 py-0.5 rounded border" style="background-color: var(--surface-elevated); border-color: var(--border); color: var(--ink);">npm run build</code>). If you are previewing locally with <code class="font-mono-ui text-xs px-1.5 py-0.5 rounded border" style="background-color: var(--surface-elevated); border-color: var(--border); color: var(--ink);">astro dev</code>, run a build and preview it with <code class="font-mono-ui text-xs px-1.5 py-0.5 rounded border" style="background-color: var(--surface-elevated); border-color: var(--border); color: var(--ink);">npm run preview</code> to test live search.
+        </p>
+        <div class="flex flex-wrap items-center gap-3 pt-1 font-mono-ui text-xs">
+          <a href="/writing/" class="underline underline-offset-3" style="color: var(--accent);">Browse Writing →</a>
+          <a href="/notes/" class="underline underline-offset-3" style="color: var(--accent);">Browse Lab Notes →</a>
+          <a href="/archive/" class="underline underline-offset-3" style="color: var(--accent);">View Archive →</a>
+          <a href="/tags/" class="underline underline-offset-3" style="color: var(--accent);">Explore Tags →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono-ui text-xs" style="color: var(--muted);">
+      <span>Or browse by:</span>
+      <a href="/writing/" class="hover:underline" style="color: var(--accent);">Writing</a>
+      <a href="/notes/" class="hover:underline" style="color: var(--accent);">Lab Notes</a>
+      <a href="/archive/" class="hover:underline" style="color: var(--accent);">Archive</a>
+      <a href="/tags/" class="hover:underline" style="color: var(--accent);">Tags</a>
+    </div>
+  </section>
+
+  <script is:inline>
+    (async function initPagefindSearch() {
+      const container = document.getElementById('pagefind-search');
+      const fallback = document.getElementById('pagefind-fallback');
+      if (!container) return;
+
+      function showFallback() {
+        container.innerHTML = '';
+        fallback?.classList.remove('hidden');
+      }
+
+      try {
+        if (!document.querySelector('link[href="/pagefind/pagefind-ui.css"]')) {
+          const css = document.createElement('link');
+          css.rel = 'stylesheet';
+          css.href = '/pagefind/pagefind-ui.css';
+          document.head.appendChild(css);
+        }
+
+        if (!window.PagefindUI) {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = '/pagefind/pagefind-ui.js';
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.appendChild(script);
+          });
+        }
+
+        if (!window.PagefindUI) {
+          showFallback();
+          return;
+        }
+
+        const ui = new window.PagefindUI({
+          element: '#pagefind-search',
+          showSubResults: true,
+          showImages: false,
+          autofocus: true,
+        });
+
+        const initialQuery = new URLSearchParams(window.location.search).get('q');
+        if (initialQuery && typeof ui.triggerSearch === 'function') {
+          ui.triggerSearch(initialQuery);
+        }
+      } catch {
+        showFallback();
+      }
+    })();
+  </script>
+</BaseLayout>
