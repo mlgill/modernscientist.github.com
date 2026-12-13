@@ -32,7 +32,7 @@ flowchart TD
     N -->|"Push to master"| PROD["Production deploy to modernscientist.com"]
 ```
 
-GitHub Actions ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) also runs `npm ci` and `npm run build` on pull requests and pushes to `master` and `reboot/*`.
+GitHub Actions ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) also runs `npm ci`, `npm run build`, and `npm test` (`scripts/verify-build.mjs`) on pull requests and pushes to `master` and `reboot/*`.
 
 ## Requirements
 
@@ -55,11 +55,15 @@ npm run dev
 # Build the production site and generate the Pagefind search index in dist/
 npm run build
 
+# Verify built routes, feeds, search index, and asset references (scripts/verify-build.mjs)
+npm test
+
 # Preview the production build locally (including Pagefind search)
 npm run preview
 ```
 
-> **Note:** Pagefind indexes the compiled HTML in `dist/` during `npm run build`, so run `npm run build` before `npm run preview` whenever you want to test site search locally.
+> [!NOTE]
+> Pagefind indexes the compiled HTML in `dist/` during `npm run build`, so run `npm run build` before `npm run preview` whenever you want to test site search locally.
 
 ## Publishing content
 
