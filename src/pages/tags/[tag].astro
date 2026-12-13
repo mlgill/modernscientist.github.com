@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getTagGroups, formatDate, slugifyTag, type TagGroup } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const tagGroups = await getTagGroups();
+  return tagGroups.map((group) => ({
+    params: { tag: group.slug },
+    props: { group },
+  }));
+}
+
+interface Props {
+  group: TagGroup;
+}
+
+const { group } = Astro.props;
+const breakdownParts: string[] = [];
+if (group.writingCount > 0) breakdownParts.push(`${group.writingCount} Writing`);
+if (group.noteCount > 0) breakdownParts.push(`${group.noteCount} Lab ${group.noteCount === 1 ? 'Note' : 'Notes'}`);
+---
+
+<BaseLayout
+  title={`#${group.name}`}
+  description={`All Writing posts and Lab Notes tagged #${group.name} on modernscientist.com.`}
+>
+  <div class="mb-5">
+    <a href="/tags/" class="font-mono-ui text-xs inline-flex items-center gap-1.5 transition hover:opacity-80" style="color: var(--accent);">
+      ← All Tags
+    </a>
+  </div>
+
+  <header class="pb-7 mb-8 border-b" style="border-color: var(--border);">
+    <div class="font-mono-ui text-xs uppercase tracking-wider mb-1.5" style="color: var(--accent);">
+      Tag · {group.count} {group.count === 1 ? 'Entry' : 'Entries'}{breakdownParts.length > 0 ? ` (${breakdownParts.join(' · ')})` : ''}
+    </div>
+    <h1 class="font-display text-3xl sm:text-4xl font-bold" style="color: var(--ink);">
+      #{group.name}
+    </h1>
+    <p class="mt-2 text-sm sm:text-base max-w-2xl" style="color: var(--muted);">
+      Writing posts and Lab Notes filed under <span class="font-mono-ui" style="color: var(--ink);">#{group.name}</span>.
+    </p>
+  </header>
+
+  <div class="space-y-6 max-w-3xl">
+    {group.entries.map((entry) => (
+      <article class="pb-6 border-b" style="border-color: var(--border);">
+        <div class="flex flex-wrap items-center gap-2 font-mono-ui text-xs mb-1.5" style="color: var(--muted);">
+          {entry.kind === 'writing' ? (
+            <span
+              class="px-2 py-0.5 rounded font-medium"
+              style="background-color: var(--accent-soft); color: var(--accent);"
+            >
+              Writing
+            </span>
+          ) : (
+            <span
+              class="px-2 py-0.5 rounded font-medium"
+              style="background-color: var(--accent-2-soft); color: var(--accent-2);"
+            >
+              Lab Note
+            </span>
+          )}
+          <time datetime={entry.date.toISOString()}>{formatDate(entry.date)}</time>
+          <span>·</span>
+          <span>{entry.readingTime}</span>
+          {entry.notebook && (
+            <span
+              class="px-1.5 py-0.5 rounded border"
+              style="border-color: var(--border); background-color: var(--surface); color: var(--muted);"
+            >
+              .ipynb
+            </span>
+          )}
+        </div>
+
+        <h2 class="font-display text-xl sm:text-2xl font-semibold leading-snug">
+          <a href={entry.url} class="hover:underline" style="color: var(--ink); text-decoration-color: var(--accent);">
+            {entry.title}
+          </a>
+        </h2>
+
+        <p class="mt-2 text-sm leading-relaxed" style="color: var(--muted);">
+          {entry.excerpt}
+        </p>
+
+        {entry.tags.length > 0 && (
+          <div class="mt-3 flex flex-wrap gap-1.5">
+            {entry.tags.map((t) => {
+              const isCurrent = slugifyTag(t) === group.slug;
+              return (
+                <a
+                  href={`/tags/${slugifyTag(t)}/`}
+                  class="font-mono-ui text-xs px-2 py-0.5 rounded transition hover:opacity-80"
+                  style={
+                    isCurrent
+                      ? 'background-color: var(--accent-soft); color: var(--accent); font-weight: 600;'
+                      : 'background-color: var(--surface); color: var(--muted);'
+                  }
+                >
+                  #{t}
+                </a>
+              );
+            })}
+          </div>
+        )}
+      </article>
+    ))}
+  </div>
+</BaseLayout>

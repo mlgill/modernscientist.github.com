@@ -1,0 +1,41 @@
+---
+import { render } from 'astro:content';
+import PostLayout from '../../layouts/PostLayout.astro';
+import { getPublishedNotes, getNoteUrl, estimateReadingTime } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const notes = await getPublishedNotes();
+  return notes.map((note, idx) => {
+    const slug = note.id.replace(/\.md$/, '');
+    const newer = idx > 0 ? notes[idx - 1] : null;
+    const older = idx < notes.length - 1 ? notes[idx + 1] : null;
+    return {
+      params: { slug },
+      props: {
+        note,
+        nextPost: newer ? { title: newer.data.title, url: getNoteUrl(newer) } : null,
+        prevPost: older ? { title: older.data.title, url: getNoteUrl(older) } : null,
+      },
+    };
+  });
+}
+
+const { note, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(note);
+---
+
+<PostLayout
+  title={note.data.title}
+  description={note.data.summary}
+  date={note.data.date}
+  tags={note.data.tags}
+  readingTime={estimateReadingTime(note.body)}
+  headings={headings}
+  backHref="/notes/"
+  backLabel="All Lab Notes"
+  activeNav="notes"
+  prevPost={prevPost}
+  nextPost={nextPost}
+>
+  <Content />
+</PostLayout>

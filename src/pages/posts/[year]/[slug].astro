@@ -1,0 +1,49 @@
+---
+import { render } from 'astro:content';
+import PostLayout from '../../../layouts/PostLayout.astro';
+import {
+  getPublishedWriting,
+  getPostRouteParams,
+  getPostUrl,
+  estimateReadingTime,
+  getExcerpt,
+} from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedWriting();
+  return posts.map((post, idx) => {
+    const params = getPostRouteParams(post);
+    const newer = idx > 0 ? posts[idx - 1] : null;
+    const older = idx < posts.length - 1 ? posts[idx + 1] : null;
+    return {
+      params,
+      props: {
+        post,
+        nextPost: newer ? { title: newer.data.title, url: getPostUrl(newer) } : null,
+        prevPost: older ? { title: older.data.title, url: getPostUrl(older) } : null,
+      },
+    };
+  });
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+---
+
+<PostLayout
+  title={post.data.title}
+  description={getExcerpt(post, 160)}
+  date={post.data.date}
+  tags={post.data.tags}
+  readingTime={estimateReadingTime(post.body)}
+  notebook={post.data.notebook}
+  hasMath={post.data.hasMath}
+  headings={headings}
+  backHref="/writing/"
+  backLabel="All Writing"
+  activeNav="writing"
+  prevPost={prevPost}
+  nextPost={nextPost}
+>
+  <Content />
+</PostLayout>
