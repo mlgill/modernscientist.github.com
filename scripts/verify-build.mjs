@@ -83,24 +83,54 @@ function distTargetExists(urlPath) {
   return false;
 }
 
-function discoverDraftSlugs() {
-  const drafts = new Set(['imbibing_in_NLP_an_analysis_of_wine_reviews']);
-  if (!fs.existsSync(contentDir)) return [...drafts];
+function parseFrontmatter(filePath) {
+  const raw = fs.readFileSync(filePath, 'utf8');
+  const fmMatch = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  const fm = fmMatch ? fmMatch[1] : '';
+  const isDraft = /^\s*draft\s*:\s*true\s*$/m.test(fm);
+  const slugMatch = fm.match(/^\s*slug\s*:\s*["']?([^"'\r\n]+)["']?\s*$/m);
+  return {
+    isDraft,
+    slug: slugMatch ? slugMatch[1].trim() : null,
+    basename: path.basename(filePath, '.md'),
+  };
+}
 
-  for (const file of walk(contentDir)) {
+function scanCollection(collectionName) {
+  const dir = path.join(contentDir, collectionName);
+  const draftTokens = new Set();
+  let publishedCount = 0;
+
+  if (!fs.existsSync(dir)) {
+    return { publishedCount, draftTokens };
+  }
+
+  for (const file of walk(dir)) {
     if (!file.endsWith('.md')) continue;
-    const raw = fs.readFileSync(file, 'utf8');
-    const fmMatch = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-    if (!fmMatch) continue;
-    const fm = fmMatch[1];
-    if (/^\s*draft\s*:\s*true\s*$/m.test(fm)) {
-      const slugMatch = fm.match(/^\s*slug\s*:\s*["']?([^"'\r\n]+)["']?\s*$/m);
-      if (slugMatch) drafts.add(slugMatch[1].trim());
-      drafts.add(path.basename(file, '.md'));
+    const { isDraft, slug, basename } = parseFrontmatter(file);
+    if (isDraft) {
+      if (slug) draftTokens.add(slug);
+      draftTokens.add(basename);
+    } else {
+      publishedCount += 1;
     }
   }
-  return [...drafts];
+
+  return { publishedCount, draftTokens };
 }
+
+const writingCollection = scanCollection('writing');
+const notesCollection = scanCollection('notes');
+const expectedWritingCount = writingCollection.publishedCount;
+const expectedNotesCount = notesCollection.publishedCount;
+const expectedTotalCount = expectedWritingCount + expectedNotesCount;
+const discoveredDraftTokens = [
+  ...new Set([
+    'imbibing_in_NLP_an_analysis_of_wine_reviews',
+    ...writingCollection.draftTokens,
+    ...notesCollection.draftTokens,
+  ]),
+];
 
 const failures = [];
 let checksPassed = 0;
@@ -268,11 +298,10 @@ check('Embedded JSAnimation & HTML code block integrity', () => {
 // 6. Zero draft post leaks in dist/ or RSS/sitemaps
 check('Zero draft post leaks in dist/, RSS feeds, and sitemaps', () => {
   const errors = [];
-  const draftTokens = discoverDraftSlugs();
 
   for (const file of allDistFiles) {
     const relFile = path.relative(distDir, file);
-    for (const token of draftTokens) {
+    for (const token of discoveredDraftTokens) {
       if (relFile.toLowerCase().includes(token.toLowerCase())) {
         errors.push(`Draft file emitted in dist/: ${relFile}`);
       }
@@ -280,7 +309,7 @@ check('Zero draft post leaks in dist/, RSS feeds, and sitemaps', () => {
 
     if (file.endsWith('.html') || file.endsWith('.xml') || file.endsWith('.json')) {
       const text = fs.readFileSync(file, 'utf8');
-      for (const token of draftTokens) {
+      for (const token of discoveredDraftTokens) {
         if (text.includes(token)) {
           errors.push(`Draft token "${token}" leaked in ${relFile}`);
         }
@@ -290,70 +319,81 @@ check('Zero draft post leaks in dist/, RSS feeds, and sitemaps', () => {
   return errors;
 });
 
-// 7. Valid RSS XML containing all 22 published entries (20 Writing + 2 Lab Notes)
-check('Valid RSS XML feeds with 22 published entries (20 Writing + 2 Lab Notes)', () => {
-  const errors = [];
-  const feedFiles = ['/rss.xml', '/feeds/main_rss.xml'];
+// 7. Valid RSS XML containing all published Writing + Lab Notes entries
+check(
+  `Valid RSS XML feeds with ${expectedTotalCount} published entries (${expectedWritingCount} Writing + ${expectedNotesCount} Lab Notes)`,
+  () => {
+    const errors = [];
+    const feedFiles = ['/rss.xml', '/feeds/main_rss.xml'];
 
-  for (const feedRoute of feedFiles) {
-    const feedPath = path.join(distDir, feedRoute);
-    if (!isFile(feedPath)) {
-      errors.push(`Missing RSS feed: ${feedRoute}`);
-      continue;
-    }
-
-    const xml = fs.readFileSync(feedPath, 'utf8').trim();
-    if (!xml.startsWith('<?xml')) {
-      errors.push(`${feedRoute}: missing <?xml declaration`);
-    }
-    if (!/<rss\b[^>]*>[\s\S]*<channel>[\s\S]*<\/channel>\s*<\/rss>$/.test(xml)) {
-      errors.push(`${feedRoute}: malformed <rss><channel>...</channel></rss> structure`);
-    }
-
-    const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)];
-    if (items.length !== 22) {
-      errors.push(`${feedRoute}: expected 22 <item> entries, found ${items.length}`);
-    }
-
-    let writingCount = 0;
-    let notesCount = 0;
-
-    for (const [idx, match] of items.entries()) {
-      const body = match[1];
-      const title = (body.match(/<title>([\s\S]*?)<\/title>/) || [])[1]?.trim();
-      const link = (body.match(/<link>([\s\S]*?)<\/link>/) || [])[1]?.trim();
-      const pubDate = (body.match(/<pubDate>([\s\S]*?)<\/pubDate>/) || [])[1]?.trim();
-      const description = (body.match(/<description>([\s\S]*?)<\/description>/) || [])[1]?.trim();
-
-      if (!title || !link || !pubDate || !description) {
-        errors.push(`${feedRoute}: item #${idx + 1} is missing required RSS fields`);
-        continue;
-      }
-
-      const originMatch = link.match(SITE_ORIGIN_RE);
-      if (!originMatch) {
-        errors.push(`${feedRoute}: item #${idx + 1} has unexpected link origin: ${link}`);
-        continue;
-      }
-
-      const linkPath = originMatch[1] || '/';
-      if (!distTargetExists(linkPath)) {
-        errors.push(`${feedRoute}: item #${idx + 1} links to missing page: ${link}`);
-      }
-
-      if (linkPath.startsWith('/posts/')) writingCount += 1;
-      else if (linkPath.startsWith('/notes/')) notesCount += 1;
-    }
-
-    if (writingCount !== 20 || notesCount !== 2) {
+    if (expectedWritingCount < LEGACY_POST_PERMALINKS.length) {
       errors.push(
-        `${feedRoute}: expected 20 Writing + 2 Lab Notes entries, found ${writingCount} Writing + ${notesCount} Lab Notes`,
+        `Expected at least ${LEGACY_POST_PERMALINKS.length} published Writing posts in src/content/writing/, found ${expectedWritingCount}`,
       );
     }
-  }
 
-  return errors;
-});
+    for (const feedRoute of feedFiles) {
+      const feedPath = path.join(distDir, feedRoute);
+      if (!isFile(feedPath)) {
+        errors.push(`Missing RSS feed: ${feedRoute}`);
+        continue;
+      }
+
+      const xml = fs.readFileSync(feedPath, 'utf8').trim();
+      if (!xml.startsWith('<?xml')) {
+        errors.push(`${feedRoute}: missing <?xml declaration`);
+      }
+      if (!/<rss\b[^>]*>[\s\S]*<channel>[\s\S]*<\/channel>\s*<\/rss>$/.test(xml)) {
+        errors.push(`${feedRoute}: malformed <rss><channel>...</channel></rss> structure`);
+      }
+
+      const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)];
+      if (items.length !== expectedTotalCount) {
+        errors.push(
+          `${feedRoute}: expected ${expectedTotalCount} <item> entries, found ${items.length}`,
+        );
+      }
+
+      let writingCount = 0;
+      let notesCount = 0;
+
+      for (const [idx, match] of items.entries()) {
+        const body = match[1];
+        const title = (body.match(/<title>([\s\S]*?)<\/title>/) || [])[1]?.trim();
+        const link = (body.match(/<link>([\s\S]*?)<\/link>/) || [])[1]?.trim();
+        const pubDate = (body.match(/<pubDate>([\s\S]*?)<\/pubDate>/) || [])[1]?.trim();
+        const description = (body.match(/<description>([\s\S]*?)<\/description>/) || [])[1]?.trim();
+
+        if (!title || !link || !pubDate || !description) {
+          errors.push(`${feedRoute}: item #${idx + 1} is missing required RSS fields`);
+          continue;
+        }
+
+        const originMatch = link.match(SITE_ORIGIN_RE);
+        if (!originMatch) {
+          errors.push(`${feedRoute}: item #${idx + 1} has unexpected link origin: ${link}`);
+          continue;
+        }
+
+        const linkPath = originMatch[1] || '/';
+        if (!distTargetExists(linkPath)) {
+          errors.push(`${feedRoute}: item #${idx + 1} links to missing page: ${link}`);
+        }
+
+        if (linkPath.startsWith('/posts/')) writingCount += 1;
+        else if (linkPath.startsWith('/notes/')) notesCount += 1;
+      }
+
+      if (writingCount !== expectedWritingCount || notesCount !== expectedNotesCount) {
+        errors.push(
+          `${feedRoute}: expected ${expectedWritingCount} Writing + ${expectedNotesCount} Lab Notes entries, found ${writingCount} Writing + ${notesCount} Lab Notes`,
+        );
+      }
+    }
+
+    return errors;
+  },
+);
 
 console.log('');
 if (failures.length > 0) {
