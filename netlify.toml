@@ -61,6 +61,11 @@
   to = "/search/"
   status = 301
 
+[[redirects]]
+  from = "/pages/about.html"
+  to = "https://michellelynngill.com/"
+  status = 301
+
 # Legacy Pelican paginated index pages
 [[redirects]]
   from = "/index2.html"

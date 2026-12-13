@@ -63,31 +63,17 @@ HTML(html_snippet_sub)
 ```
 
 <div class="nb-output nb-output-html">
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN"
-   "http://www.w3.org/TR/html4/strict.dtd">
-
-<html>
-<head>
-  <title></title>
-  <meta http-equiv="content-type" content="text/html; charset=None">
-  
-</head>
-<body>
-<h2></h2>
-
 <div class="pygmhighlight"><pre><span class="pygmc">#!/usr/bin/env python</span>
-
+<span></span>
 <span class="pygmkn">import</span> <span class="pygmnn">numpy</span> <span class="pygmkn">as</span> <span class="pygmnn">np</span>
-
+<span></span>
 <span class="pygmn">A</span> <span class="pygmo">=</span> <span class="pygmn">np</span><span class="pygmo">.</span><span class="pygmn">random</span><span class="pygmo">.</span><span class="pygmn">random</span><span class="pygmp">((</span><span class="pygmmi">4</span><span class="pygmp">,</span><span class="pygmmi">4</span><span class="pygmp">))</span>
 <span class="pygmn">Ainv</span> <span class="pygmo">=</span> <span class="pygmn">np</span><span class="pygmo">.</span><span class="pygmn">linalg</span><span class="pygmo">.</span><span class="pygmn">inv</span><span class="pygmp">(</span><span class="pygmn">A</span><span class="pygmp">)</span>
-
+<span></span>
 <span class="pygmk">print</span> <span class="pygms">&#39;A &#39;</span><span class="pygmp">,</span> <span class="pygmn">A</span>
 <span class="pygmk">print</span> <span class="pygms">&#39;Ainv&#39;</span><span class="pygmp">,</span> <span class="pygmn">Ainv</span>
 <span class="pygmk">print</span> <span class="pygms">&#39;A*Ainv&#39;</span><span class="pygmp">,</span> <span class="pygmn">np</span><span class="pygmo">.</span><span class="pygmn">dot</span><span class="pygmp">(</span><span class="pygmn">A</span><span class="pygmp">,</span><span class="pygmn">Ainv</span><span class="pygmp">)</span>
 </pre></div>
-</body>
-</html>
 </div>
 
 ## Highlighting in the Terminal Using Pygmentize
@@ -132,18 +118,6 @@ HTML(html_snippet_linenos_sub)
 ```
 
 <div class="nb-output nb-output-html">
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN"
-   "http://www.w3.org/TR/html4/strict.dtd">
-
-<html>
-<head>
-  <title></title>
-  <meta http-equiv="content-type" content="text/html; charset=None">
-  
-</head>
-<body>
-<h2></h2>
-
 <table class="pygmhighlighttable"><tr><td class="pygmlinenos"><div class="pygmlinenodiv"><pre> 1
  2
  3
@@ -154,22 +128,20 @@ HTML(html_snippet_linenos_sub)
  8
  9
 10</pre></div></td><td class="pygmcode"><div class="pygmhighlight"><pre><span class="pygmc">#!/usr/bin/env python</span>
-
+<span></span>
 <span class="pygmkn">import</span> <span class="pygmnn">numpy</span> <span class="pygmkn">as</span> <span class="pygmnn">np</span>
-
+<span></span>
 <span class="pygmn">A</span> <span class="pygmo">=</span> <span class="pygmn">np</span><span class="pygmo">.</span><span class="pygmn">random</span><span class="pygmo">.</span><span class="pygmn">random</span><span class="pygmp">((</span><span class="pygmmi">4</span><span class="pygmp">,</span><span class="pygmmi">4</span><span class="pygmp">))</span>
 <span class="pygmn">Ainv</span> <span class="pygmo">=</span> <span class="pygmn">np</span><span class="pygmo">.</span><span class="pygmn">linalg</span><span class="pygmo">.</span><span class="pygmn">inv</span><span class="pygmp">(</span><span class="pygmn">A</span><span class="pygmp">)</span>
-
+<span></span>
 <span class="pygmk">print</span> <span class="pygms">&#39;A &#39;</span><span class="pygmp">,</span> <span class="pygmn">A</span>
 <span class="pygmk">print</span> <span class="pygms">&#39;Ainv&#39;</span><span class="pygmp">,</span> <span class="pygmn">Ainv</span>
 <span class="pygmk">print</span> <span class="pygms">&#39;A*Ainv&#39;</span><span class="pygmp">,</span> <span class="pygmn">np</span><span class="pygmo">.</span><span class="pygmn">dot</span><span class="pygmp">(</span><span class="pygmn">A</span><span class="pygmp">,</span><span class="pygmn">Ainv</span><span class="pygmp">)</span>
-</pre></div>
-</td></tr></table></body>
-</html>
+</pre></div></td></tr></table>
 </div>
 
 That's it! Pygments makes it extremely easy to create syntax highlighted code snippets.
 
-*This post was written in an IPython notebook, which can be downloaded [here](https://github.com/mlgill/modernscientist.github.com/blob/master/notebooks/EasySyntaxHighlightingWithPygments.ipynb), or viewed statically [here](http://nbviewer.ipython.org/url/modernscientist.github.com/notebooks/EasySyntaxHighlightingWithPygments.ipynb).* 
+*This post was written in an IPython notebook, which can be downloaded [here](/notebooks/EasySyntaxHighlightingWithPygments.ipynb), or viewed statically [here](http://nbviewer.ipython.org/url/modernscientist.github.com/notebooks/EasySyntaxHighlightingWithPygments.ipynb).* 
 
 [^ed]: [Vim](http://www.vim.org/) and [Sublime Text](http://www.sublimetext.com/) really are the *only* editors worth using.

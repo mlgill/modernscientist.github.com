@@ -301,6 +301,15 @@ html.dark .astro-code span {
   color: #1f6e58;
 }
 
+.nb-animation img.anim_icon {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  display: inline-block;
+  vertical-align: middle;
+  background-color: transparent;
+}
+
 /* Footnotes & modern popover */
 .prose-notebook sup a[data-footnote-ref] {
   font-family: var(--font-mono);
