@@ -242,10 +242,20 @@ check('Embedded JSAnimation & HTML code block integrity', () => {
     distDir,
     'posts/2013/2013-06-14-visualization_of_nmr_shaped_pulses/index.html',
   );
+  const posterRoute = '/images/notebooks/nmr-pulse-poster.webp';
+  const posterPath = path.join(distDir, 'images/notebooks/nmr-pulse-poster.webp');
+  const framesPath = path.join(distDir, 'data/nmr-pulse-frames.json');
 
   if (!isFile(vizPath)) {
     errors.push('Missing visualization_of_nmr_shaped_pulses/index.html');
   } else {
+    const htmlSize = fs.statSync(vizPath).size;
+    if (htmlSize >= 150 * 1024) {
+      errors.push(
+        `visualization_of_nmr_shaped_pulses/index.html is too large (${htmlSize} bytes; expected < 153600 bytes)`,
+      );
+    }
+
     const html = fs.readFileSync(vizPath, 'utf8');
     const animStart = html.indexOf('<div class="nb-animation"');
     if (animStart === -1) {
@@ -253,10 +263,16 @@ check('Embedded JSAnimation & HTML code block integrity', () => {
     } else {
       const animEnd = html.indexOf('<p>Note that the arrows', animStart);
       const animHtml = animEnd === -1 ? html.slice(animStart) : html.slice(animStart, animEnd);
+      if (animHtml.length >= 25 * 1024) {
+        errors.push(
+          `visualization_of_nmr_shaped_pulses: .nb-animation block is too large (${animHtml.length} bytes; expected < 25600 bytes)`,
+        );
+      }
+
       const scripts = [...animHtml.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
 
-      if (scripts.length < 2) {
-        errors.push(`visualization_of_nmr_shaped_pulses: expected 2 <script> blocks in .nb-animation, found ${scripts.length}`);
+      if (scripts.length < 1) {
+        errors.push(`visualization_of_nmr_shaped_pulses: expected >= 1 <script> block in .nb-animation, found ${scripts.length}`);
       }
       scripts.forEach((code, idx) => {
         try {
@@ -271,15 +287,40 @@ check('Embedded JSAnimation & HTML code block integrity', () => {
         errors.push('visualization_of_nmr_shaped_pulses: JSAnimation code leaked outside <script> tag');
       }
 
-      const frameCount = (animHtml.match(/frames\[\d+\]\s*=\s*"data:image\/png;base64,/g) || []).length;
-      if (frameCount < 200) {
-        errors.push(`visualization_of_nmr_shaped_pulses: expected >= 200 animation frames, found ${frameCount}`);
+      if (!nonScript.includes(`src="${posterRoute}"`)) {
+        errors.push(`visualization_of_nmr_shaped_pulses: missing poster image reference ${posterRoute}`);
       }
 
       const buttonCount = (animHtml.match(/<button\b[^>]*onclick="animBPSIWHUYGHJWNNVL\./g) || []).length;
       if (buttonCount < 9) {
         errors.push(`visualization_of_nmr_shaped_pulses: expected 9 animation control buttons, found ${buttonCount}`);
       }
+    }
+  }
+
+  if (!isFile(posterPath)) {
+    errors.push(`Missing animation poster image: ${posterRoute}`);
+  }
+
+  if (!isFile(framesPath)) {
+    errors.push('Missing animation frames JSON bundle: /data/nmr-pulse-frames.json');
+  } else {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(framesPath, 'utf8'));
+      if (!Array.isArray(parsed)) {
+        errors.push('data/nmr-pulse-frames.json: expected a JSON array of frame data URIs');
+      } else {
+        const webpFrames = parsed.filter(
+          (item) => typeof item === 'string' && item.startsWith('data:image/webp;base64,'),
+        );
+        if (webpFrames.length < 200 || webpFrames.length !== parsed.length) {
+          errors.push(
+            `data/nmr-pulse-frames.json: expected >= 200 valid data:image/webp;base64, frames, found ${webpFrames.length}/${parsed.length}`,
+          );
+        }
+      }
+    } catch (err) {
+      errors.push(`data/nmr-pulse-frames.json: invalid JSON (${err.message})`);
     }
   }
 
