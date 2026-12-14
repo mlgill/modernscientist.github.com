@@ -100,6 +100,13 @@
   [headers.values]
     Cache-Control = "public, max-age=3600"
 
+# Canonical domain redirect from Netlify subdomain
+[[redirects]]
+  from = "https://modernscientist.netlify.app/*"
+  to = "https://modernscientist.com/:splat"
+  status = 301
+  force = true
+
 # Legacy Pelican top-level page redirects
 [[redirects]]
   from = "/archives.html"
