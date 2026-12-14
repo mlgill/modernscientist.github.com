@@ -15,7 +15,7 @@ interface Props {
 
 const {
   title,
-  description = 'Personal notebook of Python tinkering, scientific computing, macOS automation, and weekend builds by Michelle Lynn Gill.',
+  description = 'Personal notebook of Python tinkering, scientific computing, macOS automation, and weekend builds.',
   activeNav = 'home',
   hasMath = false,
   canonicalPath,
@@ -32,7 +32,7 @@ const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, Astro.site).to
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="author" content="Michelle Lynn Gill" />
+    <meta name="author" content="modernscientist" />
     <link rel="canonical" href={canonicalUrl} />
     <!-- Active NMR spin-relaxation SVG favicon (swap href to /favicon-spectroscopic.svg or /favicon-warm-paper.svg to experiment) -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -160,14 +160,12 @@ const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, Astro.site).to
       <!-- Footer -->
       <footer class="mt-10 py-6 border-t flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 font-mono-ui text-xs" style="border-color: var(--border); color: var(--muted);">
         <div>
-          © 2012–{new Date().getFullYear()} Michelle Lynn Gill · <a href="/" class="hover:underline" style="color: var(--ink);">modernscientist.com</a>
+          © 2012–{new Date().getFullYear()} <a href="/" class="hover:underline" style="color: var(--ink);">modernscientist.com</a>
         </div>
         <div class="flex flex-wrap items-center gap-4">
           <a href="/search/" class="hover:underline">Search</a>
           <a href="/tags/" class="hover:underline">Tags</a>
           <a href="/rss.xml" class="hover:underline">RSS</a>
-          <a href="https://github.com/mlgill" target="_blank" rel="noopener noreferrer" class="hover:underline">GitHub</a>
-          <a href="https://michellelynngill.com" target="_blank" rel="noopener noreferrer" class="hover:underline" style="color: var(--accent);">michellelynngill.com ↗</a>
         </div>
       </footer>
     </div>

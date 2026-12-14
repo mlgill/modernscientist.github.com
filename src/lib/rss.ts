@@ -8,7 +8,7 @@ export async function createRssFeed(context: APIContext) {
   return rss({
     title: 'modernscientist',
     description:
-      'Personal notebook of Python tinkering, scientific computing, macOS automation, and weekend builds by Michelle Lynn Gill.',
+      'Personal notebook of Python tinkering, scientific computing, macOS automation, and weekend builds.',
     site: context.site ?? new URL('https://modernscientist.com'),
     items: entries.map((entry) => ({
       title: entry.title,
