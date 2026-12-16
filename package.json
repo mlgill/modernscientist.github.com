@@ -18,8 +18,8 @@
     "@fontsource-variable/plus-jakarta-sans": "^5.2.5",
     "@tailwindcss/typography": "^0.5.16",
     "@tailwindcss/vite": "^4.1.0",
-    "astro": "^5.7.0",
-    "katex": "^0.16.21",
+    "astro": "^7.5.0",
+    "katex": "^0.19.1",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",
     "tailwindcss": "^4.1.0"
