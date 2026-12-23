@@ -17,3 +17,12 @@ updates:
       dependencies:
         patterns:
           - "*"
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # rehype-katex 7 requires katex ^0.16.0; the direct katex dependency
+      # supplies the matching stylesheet and must stay in that range.
+      - dependency-name: katex
+        versions:
+          - ">=0.17.0"
