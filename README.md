@@ -26,13 +26,13 @@ Source repository for [modernscientist.com](https://modernscientist.com), a pers
 flowchart TD
     S["Markdown & static assets (src/content/{writing,notes}/*.md + public/{images,notebooks}/)"] --> A["astro build (Shiki + KaTeX + RSS + sitemap)"]
     A --> P["npx pagefind --site dist"]
-    P --> T["npm test (scripts/verify-build.mjs)"]
+    P --> T["npm test"]
     T --> N["Netlify"]
     N -->|"Pull requests"| PR["PR Deploy Previews"]
     N -->|"Push to main"| PROD["Production deploy to modernscientist.com"]
 ```
 
-GitHub Actions ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) also runs `npm ci`, `npm run build`, and `npm test` (`scripts/verify-build.mjs`) on pull requests and pushes to `main`.
+GitHub Actions ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) also runs `npm ci`, `npm run build`, and `npm test` on pull requests and pushes to `main`.
 
 ## Requirements
 
@@ -110,24 +110,29 @@ Note content in Markdown...
 [`modernscientist.com`](https://modernscientist.com) is hosted on Netlify's **Starter (Free) tier** with automatic HTTPS and continuous deployment configured in [`netlify.toml`](./netlify.toml):
 
 - **Automatic production deploys & PR previews:** Pushes to `main` deploy directly to production, and pull requests automatically generate Netlify Deploy Previews.
-- **Verified build gate:** Netlify runs `npm run build && npm test` (publishing `dist/` with `NODE_VERSION = "22"`), so every preview and production deploy is gated on [`scripts/verify-build.mjs`](./scripts/verify-build.mjs).
+- **Verified build gate:** Netlify runs `npm run build && npm test` (publishing `dist/` with `NODE_VERSION = "22"`), so every preview and production deploy is gated on [`scripts/verify-build.mjs`](./scripts/verify-build.mjs) and [sharing fixtures](./scripts/sharing.test.mjs).
 - **Build-credit optimization:** The `[build] ignore` rule skips Netlify builds when commits only touch `README.md`, `docs/`, or `.github/`.
 - **Headers & redirects:** [`netlify.toml`](./netlify.toml) configures security headers (`HSTS`, `Permissions-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`), `must-revalidate` caching for HTML routes, immutable 1-year caching for `/_astro/*`, and 301 redirects from legacy Pelican URLs.
 
 ## Optional Buffer sharing
 
-Sharing is off unless the Netlify production environment sets `BUFFER_MODE`.
-With `dry-run`, the first successful production deploy records existing articles
-in Netlify Blobs. Later deploys log proposed titles and links for new Writing
-and Lab Notes entries without contacting Buffer.
+Sharing is off unless `BUFFER_MODE` is `dry-run` or `live`. Set variables in
+Netlify for production only, available to Functions. Keep the API key out of
+source and public variables.
 
-Live mode (`live`) starts with its own zero-send baseline. Set `BUFFER_SECTIONS`
-to `posts`, `notes`, or `posts,notes` and provide `BUFFER_X_ID`,
-`BUFFER_MASTODON_ID`, `BUFFER_LINKEDIN_ID` and `BUFFER_API_KEY` through Netlify
-production environment settings. Keep the key out of source and public variables.
+The first automatic production deploy from `main` in each mode records a
+baseline without sharing. The handler checks the deploy and commit against
+the public, uncached `/publications.json`. A rebuild or gap in build history (including
+a cleared build cache) can skip new articles to avoid sharing older ones.
 
-The deploy handler checks the uncached live publication list against the deploy
-and commit. It skips rebuilds and resets the baseline after a build history gap.
-For each new article it asks Buffer to share the title and canonical link
-immediately. Check Buffer for final delivery. A claim with no result, a rejected
-request or an unknown outcome needs manual review. Redeploying won't retry it.
+- `dry-run` logs proposed titles and links for both Writing and Lab Notes.
+  It ignores section settings and never contacts Buffer.
+- `live` requires `BUFFER_SECTIONS` (`posts`, `notes`, or `posts,notes`),
+  `BUFFER_API_KEY` and all three distinct channel IDs (`BUFFER_X_ID`,
+  `BUFFER_MASTODON_ID`, `BUFFER_LINKEDIN_ID`). It requests immediate sharing
+  of each selected new article's title and canonical link.
+
+Check Netlify's `on-deploy` logs for skips and failures and the
+`publications-live` Blobs store for per-channel results. Confirm delivery in
+Buffer. Interrupted, rejected and uncertain requests need manual review.
+Redeploying will not retry them. To disable sharing, unset `BUFFER_MODE` and redeploy.

@@ -10,6 +10,7 @@ async function liveManifest(deploy, request) {
   if (!response.ok) throw Error('Cannot check live publications');
   const manifest = await response.json();
   if (manifest.deploy === deploy.id && manifest.commit === deploy.commitRef) return manifest;
+  console.warn('Live revision differs. Skipping remaining shares.');
 }
 
 async function submit(request, token, channelId, text) {
@@ -29,13 +30,16 @@ async function submit(request, token, channelId, text) {
         variables: { input: { channelId, text, mode: 'shareNow', schedulingType: 'automatic' } },
       }),
     });
+    if (response.status >= 400 && response.status < 500) {
+      return { status: 'rejected', httpStatus: response.status };
+    }
     if (response.ok) {
       const { data, errors } = await response.json();
       const result = data?.createPost;
-      if (!errors && result?.__typename === 'PostActionSuccess' && result.post?.id) {
+      if (!errors?.length && result?.__typename === 'PostActionSuccess' && result.post?.id) {
         return { status: 'accepted', postId: result.post.id, bufferStatus: result.post.status };
       }
-      if (!errors && result?.message) return { status: 'rejected' };
+      if (!errors?.length && result?.message) return { status: 'rejected' };
     }
   } catch {
     // A lost response may still mean Buffer accepted the post.
@@ -48,11 +52,17 @@ export async function publish({ deploy, site }, env, request, openStore) {
   if (!live && env.BUFFER_MODE !== 'dry-run') return;
   if (site.url !== origin || !site.id || site.id !== deploy.siteId ||
       deploy.context !== 'production' || deploy.branch !== 'main' || deploy.state !== 'ready' ||
-      !deploy.publishedAt || !deploy.id || !deploy.commitRef || deploy.manual !== false) return;
+      !deploy.publishedAt || !deploy.id || !deploy.commitRef || !deploy.buildId || deploy.manual) {
+    console.info('Skipping event outside a published production build of main.');
+    return;
+  }
 
-  const sections = live ? env.BUFFER_SECTIONS?.split(',') : ['posts', 'notes'];
-  const channels = [env.BUFFER_X_ID, env.BUFFER_MASTODON_ID, env.BUFFER_LINKEDIN_ID];
-  if (live && (!env.BUFFER_API_KEY || channels.some(id => !id) || new Set(channels).size !== 3 ||
+  const sections = live ? env.BUFFER_SECTIONS?.split(',').map(value => value.trim()) : ['posts', 'notes'];
+  const channels = {
+    X: env.BUFFER_X_ID, Mastodon: env.BUFFER_MASTODON_ID, LinkedIn: env.BUFFER_LINKEDIN_ID,
+  };
+  const ids = Object.values(channels);
+  if (live && (!env.BUFFER_API_KEY || ids.some(id => !id?.trim()) || new Set(ids).size !== 3 ||
       !sections?.every(section => ['posts', 'notes'].includes(section)))) {
     throw Error('Incomplete Buffer settings');
   }
@@ -77,7 +87,11 @@ export async function publish({ deploy, site }, env, request, openStore) {
   const saved = await store.setJSON('history', {
     created, commit: deploy.commitRef, seen: [...seen],
   }, history ? { onlyIfMatch: history.etag } : { onlyIfNew: true });
-  if (!saved.modified || !history) return;
+  if (!saved.modified) return;
+  if (!history) {
+    console.info('Recorded publication baseline', manifest.articles.length);
+    return;
+  }
   if (manifest.previous !== history.data.commit || deploy.commitRef === history.data.commit) {
     if (fresh.length) console.warn('Build history gap or rebuild. Skipping shares.');
     return;
@@ -90,15 +104,19 @@ export async function publish({ deploy, site }, env, request, openStore) {
       console.info('Buffer dry run', text);
       continue;
     }
-    for (const channelId of channels) {
-      if (!await liveManifest(deploy, request)) return;
+    for (const [network, channelId] of Object.entries(channels)) {
       const key = createHash('sha256').update(JSON.stringify([url, channelId])).digest('hex');
       const record = { url, channelId, deploy: deploy.id };
-      const claim = await store.setJSON(key, { ...record, status: 'claimed' }, { onlyIfNew: true });
-      if (!claim.modified) continue;
-      const result = await submit(request, env.BUFFER_API_KEY, channelId, text);
-      await store.setJSON(key, { ...record, ...result });
-      if (result.status !== 'accepted') console.warn('Check Buffer delivery', path, result.status);
+      try {
+        if (!await liveManifest(deploy, request)) return;
+        const claim = await store.setJSON(key, { ...record, status: 'claimed' }, { onlyIfNew: true });
+        if (!claim.modified) continue;
+        const result = await submit(request, env.BUFFER_API_KEY, channelId, text);
+        await store.setJSON(key, { ...record, ...result });
+        if (result.status !== 'accepted') console.warn('Check Buffer delivery', path, network, result.status);
+      } catch {
+        console.warn('Delivery check failed. Check Buffer before retrying.', path, network);
+      }
     }
   }
 }

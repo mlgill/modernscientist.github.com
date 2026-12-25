@@ -26,7 +26,7 @@ test('a publication reaches each selected channel once even when a response is l
   function run(n, changes, settings) {
     const deploy = {
       id: String(n), commitRef: 'rev' + n, siteId: site.id, createdAt: '2026-01-0' + n,
-      context: 'production', branch: 'main', state: 'ready', manual: false,
+      context: 'production', branch: 'main', state: 'ready', buildId: 'build', manual: false,
       publishedAt: '2026-01-0' + n, ...changes,
     };
     async function request(url, options) {
@@ -49,7 +49,7 @@ test('a publication reaches each selected channel once even when a response is l
   const post = { source: 'new', path: '/posts/new/', title: 'New' };
   articles.push(post);
   for (const changes of [{ context: 'deploy-preview' }, { siteId: 'other' },
-    { publishedAt: null }, { id: 'stale' }, { commitRef: 'other' }]) {
+    { manual: true }, { publishedAt: null }, { id: 'stale' }, { commitRef: 'other' }]) {
     await run(2, changes, env);
   }
   await run(2, {}, {});
@@ -60,6 +60,9 @@ test('a publication reaches each selected channel once even when a response is l
   await run(1, {}, env);
   post.path = '/posts/renamed/';
   await run(4, {}, env);
+  articles.push({ source: 'missed', path: '/posts/missed/', title: 'Missed' });
+  await run(6, {}, env);
+  await run(7, {}, env);
   assert.deepEqual(sent, ['x', 'm', 'l'].map(channelId => ({
     channelId, text: 'New\nhttps://modernscientist.com/posts/new/',
     mode: 'shareNow', schedulingType: 'automatic',
