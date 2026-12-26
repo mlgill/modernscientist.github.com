@@ -1,0 +1,75 @@
+---
+import type { WritingEntry, NoteEntry } from '../lib/posts';
+
+interface Props {
+  entry: WritingEntry | NoteEntry;
+  path: string;
+}
+const { entry, path } = Astro.props;
+const article = entry.collection === 'writing';
+const networks = article ? ['X', 'Mastodon', 'LinkedIn'] as const : ['X', 'Mastodon'] as const;
+const saved = entry.data.sharing?.path === path ? entry.data.sharing : undefined;
+const message = `New ${article ? 'article' : 'note'} on modernscientist: “${entry.data.title}”`;
+const link = new URL(path, Astro.site).href;
+---
+<form id="sharing-review" data-target={entry.filePath} data-path={path}
+  class="max-w-3xl mb-8 rounded-xl border p-5" style="border-color:var(--border);background:var(--surface)">
+  <div class="flex items-center justify-between gap-2">
+    <h2 class="font-display text-xl font-bold">Share via Buffer</h2>
+    <span class="font-mono-ui text-xs uppercase" style="color:var(--accent)">Local preview</span>
+  </div>
+  <p class="text-sm mt-2">Choose where to share when this {article ? 'article' : 'note'} is first published.</p>
+  {networks.map(network => (
+    <div class="mt-4">
+      <label class="inline-flex items-center gap-2 font-semibold cursor-pointer">
+        <input type="checkbox" name={network} checked={!saved || !!saved[network]} style="accent-color:var(--accent)" />
+        {network}
+      </label>
+      <div class="rounded-lg border mt-1 p-3" style="border-color:var(--border);background:var(--bg)">
+        <textarea aria-label={network + ' message'} rows="3" class="block w-full resize-y text-sm" required>{saved?.[network] ?? message}</textarea>
+        <div class="flex flex-wrap justify-between gap-1 text-xs mt-1" style="color:var(--muted)">
+          <span class="break-all">{link}</span>
+          <span class="count"></span>
+        </div>
+      </div>
+    </div>
+  ))}
+  <div class="flex flex-wrap gap-3 mt-5 items-center text-sm">
+    <button type="submit" class="cursor-pointer rounded-lg px-4 py-2 font-semibold" style="background:var(--ink);color:var(--bg)">Save sharing choices</button>
+    <span role="status">{saved ? 'Choices saved.' : 'No choices saved yet.'}</span>
+  </div>
+  <p class="mt-2 text-xs" style="color:var(--muted)">Saving updates the Markdown file. It won’t publish or send anything.</p>
+</form>
+<script is:inline>
+  const review = document.querySelector('#sharing-review');
+  const statusLine = review.querySelector('[role=status]');
+  const choices = review.querySelectorAll('input');
+  for (const box of choices) {
+    const card = box.parentElement.nextElementSibling;
+    const field = card.querySelector('textarea');
+    function refresh() {
+      card.hidden = field.disabled = !box.checked;
+      field.setCustomValidity(field.value.trim() ? '' : 'Enter a message or uncheck this channel.');
+      card.querySelector('.count').textContent = Array.from(field.value.trim()).length + ' characters + link';
+    }
+    box.onchange = field.oninput = refresh;
+    refresh();
+  }
+  review.oninput = () => { statusLine.textContent = 'Unsaved changes'; };
+  review.onsubmit = async event => {
+    event.preventDefault();
+    const sharing = { path: review.dataset.path };
+    for (const box of choices) {
+      if (box.checked) sharing[box.name] = box.parentElement.nextElementSibling.querySelector('textarea').value.trim();
+    }
+    try {
+      const response = await fetch('/__sharing', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ target: review.dataset.target, sharing }),
+      });
+      statusLine.textContent = response.ok ? 'Choices saved.' : await response.text();
+    } catch {
+      statusLine.textContent = 'Could not confirm the save. Reload to check.';
+    }
+  };
+</script>

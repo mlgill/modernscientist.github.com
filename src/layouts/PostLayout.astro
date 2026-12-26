@@ -50,6 +50,7 @@ const showToc = tocHeadings.length >= 2;
 ---
 
 <BaseLayout title={title} description={description} activeNav={activeNav} hasMath={hasMath}>
+  <slot name="sharing" />
   <article data-pagefind-body>
     <!-- Back link -->
     <div class="mb-5">

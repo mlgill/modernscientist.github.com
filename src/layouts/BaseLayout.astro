@@ -38,6 +38,7 @@ const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, Astro.site).to
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate icon" type="image/png" href="/favicon.png" />
     <link rel="alternate" type="application/rss+xml" title="modernscientist RSS Feed" href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title="modernscientist · Writing only" href="/writing/rss.xml" />
 
     <!-- OpenGraph -->
     <meta property="og:type" content="website" />
@@ -101,13 +102,19 @@ const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, Astro.site).to
           >
             Archive
           </a>
-          <a
-            href="/rss.xml"
-            class="pb-0.5 transition hover:opacity-80"
-            style="color: var(--muted);"
-          >
-            RSS
-          </a>
+          <details id="rss-menu" class="relative pb-0.5" style="color: var(--muted);">
+            <summary class="flex items-center gap-1 cursor-pointer transition hover:opacity-80" aria-label="Subscribe via RSS">
+              RSS
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M2 4l4 4 4-4" />
+              </svg>
+            </summary>
+            <div class="absolute right-0 top-full mt-2 z-20 w-max rounded-lg border shadow-lg p-1"
+              style="background: var(--bg); color: var(--ink); border-color: var(--border);">
+              <a class="block rounded-md px-3 py-2 hover:bg-[var(--surface)]" href="/writing/rss.xml">Writing only</a>
+              <a class="block rounded-md px-3 py-2 hover:bg-[var(--surface)]" href="/rss.xml">Writing + Lab Notes</a>
+            </div>
+          </details>
 
           <div class="flex items-center gap-1.5 pl-1">
             <button
@@ -198,6 +205,17 @@ const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, Astro.site).to
     </dialog>
 
     <script is:inline>
+      const rssMenu = document.getElementById('rss-menu');
+      document.addEventListener('click', (event) => {
+        if (!rssMenu.contains(event.target)) rssMenu.open = false;
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && rssMenu.open) {
+          rssMenu.open = false;
+          rssMenu.querySelector('summary').focus();
+        }
+      });
+
       // Theme toggle
       const themeBtn = document.getElementById('theme-toggle-btn');
       const moonIcon = themeBtn?.querySelector('.icon-moon');

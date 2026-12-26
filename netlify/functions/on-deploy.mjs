@@ -59,7 +59,7 @@ export async function publish({ deploy, site }, env, request, openStore) {
 
   const sections = live ? env.BUFFER_SECTIONS?.split(',').map(value => value.trim()) : ['posts', 'notes'];
   const channels = {
-    X: env.BUFFER_X_ID, Mastodon: env.BUFFER_MASTODON_ID,
+    X: env.BUFFER_X_ID, Mastodon: env.BUFFER_MASTODON_ID, LinkedIn: env.BUFFER_LINKEDIN_ID,
   };
   const ids = Object.values(channels);
   if (live && (!env.BUFFER_API_KEY || ids.some(id => !id?.trim()) || new Set(ids).size !== ids.length ||
@@ -77,10 +77,11 @@ export async function publish({ deploy, site }, env, request, openStore) {
   // Remember removed, excluded and renamed articles too. Advance before any external writes.
   const seen = new Set(history ? history.data.seen : []);
   const fresh = [];
-  for (const { source, path, title } of manifest.articles) {
+  for (const { source, path, sharing } of manifest.articles) {
     const section = path.split('/')[1];
     const key = section + ':' + source;
-    if (!seen.has(path) && !seen.has(key) && sections.includes(section)) fresh.push({ path, title });
+    if (!seen.has(path) && !seen.has(key) && sections.includes(section) &&
+        sharing?.path === path) fresh.push({ path, sharing });
     seen.add(path);
     seen.add(key);
   }
@@ -97,14 +98,17 @@ export async function publish({ deploy, site }, env, request, openStore) {
     return;
   }
 
-  for (const { path, title } of fresh) {
+  for (const { path, sharing } of fresh) {
     const url = origin + path;
-    const text = title + '\n' + url;
-    if (!live) {
-      console.info('Buffer dry run', text);
-      continue;
-    }
     for (const [network, channelId] of Object.entries(channels)) {
+      if (network === 'LinkedIn' && !path.startsWith('/posts/')) continue;
+      const message = sharing[network];
+      if (typeof message !== 'string' || !message.trim()) continue;
+      const text = message + '\n' + url;
+      if (!live) {
+        console.info('Buffer dry run', network, text);
+        continue;
+      }
       const key = createHash('sha256').update(JSON.stringify([url, channelId])).digest('hex');
       const record = { url, channelId, deploy: deploy.id };
       try {

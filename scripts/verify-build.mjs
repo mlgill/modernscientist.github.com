@@ -365,7 +365,7 @@ check(
   `Valid RSS XML feeds with ${expectedTotalCount} published entries (${expectedWritingCount} Writing + ${expectedNotesCount} Lab Notes)`,
   () => {
     const errors = [];
-    const feedFiles = ['/rss.xml', '/feeds/main_rss.xml'];
+    const feedFiles = ['/rss.xml', '/feeds/main_rss.xml', '/writing/rss.xml'];
 
     if (expectedWritingCount < LEGACY_POST_PERMALINKS.length) {
       errors.push(
@@ -374,6 +374,8 @@ check(
     }
 
     for (const feedRoute of feedFiles) {
+      const expectedNotes = feedRoute === '/writing/rss.xml' ? 0 : expectedNotesCount;
+      const expectedItems = expectedWritingCount + expectedNotes;
       const feedPath = path.join(distDir, feedRoute);
       if (!isFile(feedPath)) {
         errors.push(`Missing RSS feed: ${feedRoute}`);
@@ -389,9 +391,9 @@ check(
       }
 
       const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)];
-      if (items.length !== expectedTotalCount) {
+      if (items.length !== expectedItems) {
         errors.push(
-          `${feedRoute}: expected ${expectedTotalCount} <item> entries, found ${items.length}`,
+          `${feedRoute}: expected ${expectedItems} <item> entries, found ${items.length}`,
         );
       }
 
@@ -425,9 +427,9 @@ check(
         else if (linkPath.startsWith('/notes/')) notesCount += 1;
       }
 
-      if (writingCount !== expectedWritingCount || notesCount !== expectedNotesCount) {
+      if (writingCount !== expectedWritingCount || notesCount !== expectedNotes) {
         errors.push(
-          `${feedRoute}: expected ${expectedWritingCount} Writing + ${expectedNotesCount} Lab Notes entries, found ${writingCount} Writing + ${notesCount} Lab Notes`,
+          `${feedRoute}: expected ${expectedWritingCount} Writing + ${expectedNotes} Lab Notes entries, found ${writingCount} Writing + ${notesCount} Lab Notes`,
         );
       }
     }

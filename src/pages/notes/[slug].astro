@@ -1,10 +1,11 @@
 ---
 import { render } from 'astro:content';
+import SharingReview from '../../components/SharingReview.astro';
 import PostLayout from '../../layouts/PostLayout.astro';
 import { getPublishedNotes, getNoteUrl, estimateReadingTime } from '../../lib/posts';
 
 export async function getStaticPaths() {
-  const notes = await getPublishedNotes();
+  const notes = await getPublishedNotes(import.meta.env.DEV ? process.env.REVIEW_FILE : undefined);
   return notes.map((note, idx) => {
     const slug = note.id.replace(/\.md$/, '');
     const newer = idx > 0 ? notes[idx - 1] : null;
@@ -37,5 +38,9 @@ const { Content, headings } = await render(note);
   prevPost={prevPost}
   nextPost={nextPost}
 >
+  <Fragment slot="sharing">
+    {import.meta.env.DEV && note.filePath && note.filePath === process.env.REVIEW_FILE &&
+      <SharingReview entry={note} path={getNoteUrl(note)} />}
+  </Fragment>
   <Content />
 </PostLayout>
