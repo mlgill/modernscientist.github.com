@@ -1,0 +1,36 @@
+.lab{margin:2em 0!important;padding:clamp(14px,3vw,26px);border:1px solid #8886;border-radius:14px;background:#8881;font:normal 1rem/1.5 'Inter Variable',sans-serif;text-align:left;color:inherit}
+.lab *{box-sizing:border-box}
+.lab .cap,.lab label{font-weight:650}
+.lab small,.lab figcaption{display:block;font-style:normal;font-size:.92rem;line-height:1.5;color:inherit;text-align:left;margin:8px 0 0}
+.lab .face{display:block;font:normal clamp(21px,3vw,31px)/1.65 MeterOff,serif;letter-spacing:normal;white-space:pre-wrap;overflow-wrap:anywhere}
+.lab .flagged{font-feature-settings:"ss03" 1}
+.lab .tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px}
+.lab .sample>div{margin-bottom:12px}
+.lab textarea,.lab select,.lab button{border:1px solid #8889;border-radius:7px;padding:7px 10px;background:transparent;color:inherit;font:inherit}
+.lab textarea{width:100%;margin-top:8px;resize:vertical;min-height:5em}
+.lab .tools{gap:8px;margin:6px 0 20px}
+.lab button{cursor:pointer;margin-left:auto}
+.lab button:hover{background:#8882}
+#drawn{padding:4px 0 18px;margin-bottom:15px;border-bottom:1px solid #8886;min-height:2em}
+.lab output{display:block;font-weight:650;font-size:1.1rem;line-height:1.5}
+.lab .scale{display:flex;flex-wrap:wrap;gap:4px 1.25em;margin:12px 0;font-variant-numeric:tabular-nums;font-size:.92rem}
+.lab .scale>div{white-space:nowrap}
+#weighted span{color:#d8783b;font-weight:650}
+#overlap .inner,#overlap .outer{border-bottom:3px solid #509674}
+#overlap .inner{border-color:#d8783b}
+#overlap small{margin-top:18px}
+.lab .detail{border-left:3px solid #d8783b;padding-left:14px;margin:12px 0 18px}
+.lab .detail canvas{width:100%;height:auto;display:block;color:inherit}
+.lab .compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+#overlap .face{font-size:clamp(19px,2vw,22px)}
+#zoom{padding:14px 0 14px 14px;border-block:1px solid #8886;border-left:3px solid #d8783b}
+#zoom .compare{max-width:340px}
+#zoom canvas{display:block;width:min(100%,140px);height:auto;color:inherit}
+@media(max-width:680px){#overlap .compare{grid-template-columns:100%}}
+
+@media(min-width:681px){
+  #overlap .compare{row-gap:0;position:relative}
+  #overlap .compare::before{content:"";position:absolute;left:50%;inset-block:4px;width:1px;background:#8886;pointer-events:none}
+  #overlap .compare>div{display:grid;grid-row:span 7;grid-template-rows:subgrid}
+  #overlap .compare>div:first-child .face:last-of-type{grid-row:span 2}
+}
