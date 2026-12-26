@@ -9,7 +9,7 @@ test('a publication reaches each selected channel once even when a response is l
   const site = { id: 'site', url: 'https://modernscientist.com' };
   const env = {
     BUFFER_MODE: 'live', BUFFER_SECTIONS: 'posts', BUFFER_API_KEY: 'fixture',
-    BUFFER_X_ID: 'x', BUFFER_MASTODON_ID: 'm', BUFFER_LINKEDIN_ID: 'l',
+    BUFFER_X_ID: 'x', BUFFER_MASTODON_ID: 'm',
   };
   const blobs = new Map();
   let version = 0;
@@ -35,7 +35,7 @@ test('a publication reaches each selected channel once even when a response is l
       }
       const { input } = JSON.parse(options.body).variables;
       sent.push(input);
-      if (input.channelId === 'm') throw Error('response lost');
+      if (input.channelId === 'm' && input.text.startsWith('New\n')) throw Error('response lost');
       const createPost = input.channelId === 'x'
         ? { __typename: 'PostActionSuccess', post: { id: 'one', status: 'sent' } }
         : { __typename: 'InvalidInputError', message: 'rejected' };
@@ -44,6 +44,8 @@ test('a publication reaches each selected channel once even when a response is l
     return publish({ site, deploy }, settings, request, () => store);
   }
 
+  await assert.rejects(run(1, {}, { ...env, BUFFER_MASTODON_ID: '' }), /Incomplete Buffer settings/);
+  await assert.rejects(run(1, {}, { ...env, BUFFER_MASTODON_ID: 'x' }), /Incomplete Buffer settings/);
   await run(1, {}, env);
   articles.push({ source: 'log', path: '/notes/log/', title: 'Log' });
   const post = { source: 'new', path: '/posts/new/', title: 'New' };
@@ -54,20 +56,22 @@ test('a publication reaches each selected channel once even when a response is l
   }
   await run(2, {}, {});
   assert.equal(sent.length, 0);
-  await Promise.all([run(2, {}, env), run(2, {}, env)]);
+  await Promise.all([run(2, {}, env), run(2, {}, { ...env, BUFFER_LINKEDIN_ID: 'l' })]);
   post.title = 'Edited';
   await run(3, {}, env);
   await run(1, {}, env);
   post.path = '/posts/renamed/';
   await run(4, {}, env);
+  articles.push({ source: 'rejected', path: '/posts/rejected/', title: 'Rejected' });
+  await run(5, {}, { ...env, BUFFER_LINKEDIN_ID: 'l' });
   articles.push({ source: 'missed', path: '/posts/missed/', title: 'Missed' });
-  await run(6, {}, env);
   await run(7, {}, env);
-  assert.deepEqual(sent, ['x', 'm', 'l'].map(channelId => ({
-    channelId, text: 'New\nhttps://modernscientist.com/posts/new/',
+  await run(8, {}, env);
+  assert.deepEqual(sent, ['New', 'Rejected'].flatMap(title => ['x', 'm'].map(channelId => ({
+    channelId, text: title + '\nhttps://modernscientist.com/posts/' + title.toLowerCase() + '/',
     mode: 'shareNow', schedulingType: 'automatic',
-  })));
+  }))));
   const records = [...blobs.values()].map(row => row.data).filter(row => row.channelId);
-  assert.deepEqual(records.map(r => r.status), ['accepted', 'unknown', 'rejected']);
+  assert.deepEqual(records.map(r => r.status), ['accepted', 'unknown', 'accepted', 'rejected']);
   assert.equal(records[0].postId, 'one');
 });
