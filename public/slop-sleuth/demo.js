@@ -37,6 +37,7 @@ function fontPoints(text, profile) {
   return Number.isInteger(total) && total >= 0 ? total : null;
 }
 const el=id=>document.getElementById(id);
+const ink=()=>getComputedStyle(document.documentElement).getPropertyValue("--ink").trim();
 const draft=el('draftText'), profile=el('persona');
 // Shape each complete line before wrapping so a break cannot change the score.
 function draw(id,face,text){
@@ -51,7 +52,7 @@ function draw(id,face,text){
    const ctx=src.getContext('2d');
    ctx.font=fontSpec(face);
    ctx.textRendering='optimizeLegibility';
-   ctx.fillStyle=getComputedStyle(out).color;
+   ctx.fillStyle=ink();
    ctx.fillText(line,10,73);
    const pixels=ctx.getImageData(0,0,src.width,104).data;
    function blank(x){
@@ -98,7 +99,7 @@ function zoom(text,face,points){
    ctx.fillStyle='#e58338a8';
    ctx.fillRect(edge,24,gap,164);
    ctx.font='200px Meter'+style;
-   ctx.fillStyle=getComputedStyle(canvas).color;
+   ctx.fillStyle=ink();
    ctx.fillText(phrase,12,180);
    ctx.restore();
  }
