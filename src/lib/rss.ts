@@ -2,11 +2,12 @@ import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { getAllPublishedEntries } from './posts';
 
-export async function createRssFeed(context: APIContext) {
-  const entries = await getAllPublishedEntries();
+export async function createRssFeed(context: APIContext, section?: 'writing') {
+  const all = await getAllPublishedEntries();
+  const entries = section ? all.filter((entry) => entry.kind === section) : all;
 
   return rss({
-    title: 'modernscientist',
+    title: section ? 'modernscientist · Writing' : 'modernscientist',
     description:
       'Personal notebook of Python tinkering, scientific computing, macOS automation, and weekend builds.',
     site: context.site ?? new URL('https://modernscientist.com'),

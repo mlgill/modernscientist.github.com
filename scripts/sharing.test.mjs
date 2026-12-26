@@ -8,8 +8,8 @@ test('a publication reaches each selected channel once even when a response is l
   assert.ok(articles.length);
   const site = { id: 'site', url: 'https://modernscientist.com' };
   const env = {
-    BUFFER_MODE: 'live', BUFFER_SECTIONS: 'posts', BUFFER_API_KEY: 'fixture',
-    BUFFER_X_ID: 'x', BUFFER_MASTODON_ID: 'm',
+    BUFFER_MODE: 'live', BUFFER_SECTIONS: 'posts,notes', BUFFER_API_KEY: 'fixture',
+    BUFFER_X_ID: 'x', BUFFER_MASTODON_ID: 'm', BUFFER_LINKEDIN_ID: 'l',
   };
   const blobs = new Map();
   let version = 0;
@@ -49,29 +49,37 @@ test('a publication reaches each selected channel once even when a response is l
   await run(1, {}, env);
   articles.push({ source: 'log', path: '/notes/log/', title: 'Log' });
   const post = { source: 'new', path: '/posts/new/', title: 'New' };
+  post.sharing = { path: post.path, X: 'Short', Mastodon: 'New', LinkedIn: 'Longer message' };
   articles.push(post);
+  articles.push({ source: 'stale', path: '/posts/stale/', sharing: post.sharing });
   for (const changes of [{ context: 'deploy-preview' }, { siteId: 'other' },
     { manual: true }, { publishedAt: null }, { id: 'stale' }, { commitRef: 'other' }]) {
     await run(2, changes, env);
   }
   await run(2, {}, {});
   assert.equal(sent.length, 0);
-  await Promise.all([run(2, {}, env), run(2, {}, { ...env, BUFFER_LINKEDIN_ID: 'l' })]);
+  await Promise.all([run(2, {}, env), run(2, {}, env)]);
   post.title = 'Edited';
   await run(3, {}, env);
   await run(1, {}, env);
   post.path = '/posts/renamed/';
   await run(4, {}, env);
-  articles.push({ source: 'rejected', path: '/posts/rejected/', title: 'Rejected' });
-  await run(5, {}, { ...env, BUFFER_LINKEDIN_ID: 'l' });
-  articles.push({ source: 'missed', path: '/posts/missed/', title: 'Missed' });
+  articles.push({ source: 'note', path: '/notes/note/',
+    sharing: { path: '/notes/note/', Mastodon: 'Note', LinkedIn: 'Never' } });
+  await run(5, {}, env);
+  articles.push({ source: 'missed', path: '/posts/missed/', sharing: { path: '/posts/missed/', X: 'Missed' } });
   await run(7, {}, env);
   await run(8, {}, env);
-  assert.deepEqual(sent, ['New', 'Rejected'].flatMap(title => ['x', 'm'].map(channelId => ({
-    channelId, text: title + '\nhttps://modernscientist.com/posts/' + title.toLowerCase() + '/',
+  assert.deepEqual(sent, [
+    ['x', 'Short', '/posts/new/'],
+    ['m', 'New', '/posts/new/'],
+    ['l', 'Longer message', '/posts/new/'],
+    ['m', 'Note', '/notes/note/'],
+  ].map(([channelId, message, path]) => ({
+    channelId, text: message + '\n' + site.url + path,
     mode: 'shareNow', schedulingType: 'automatic',
-  }))));
+  })));
   const records = [...blobs.values()].map(row => row.data).filter(row => row.channelId);
-  assert.deepEqual(records.map(r => r.status), ['accepted', 'unknown', 'accepted', 'rejected']);
+  assert.deepEqual(records.map(r => r.status), ['accepted', 'unknown', 'rejected', 'rejected']);
   assert.equal(records[0].postId, 'one');
 });

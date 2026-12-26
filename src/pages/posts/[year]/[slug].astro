@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import SharingReview from '../../../components/SharingReview.astro';
 import PostLayout from '../../../layouts/PostLayout.astro';
 import {
   getPublishedWriting,
@@ -10,7 +11,7 @@ import {
 } from '../../../lib/posts';
 
 export async function getStaticPaths() {
-  const posts = await getPublishedWriting();
+  const posts = await getPublishedWriting(import.meta.env.DEV ? process.env.REVIEW_FILE : undefined);
   return posts.map((post, idx) => {
     const params = getPostRouteParams(post);
     const newer = idx > 0 ? posts[idx - 1] : null;
@@ -45,5 +46,9 @@ const { Content, headings } = await render(post);
   prevPost={prevPost}
   nextPost={nextPost}
 >
+  <Fragment slot="sharing">
+    {import.meta.env.DEV && post.filePath && post.filePath === process.env.REVIEW_FILE &&
+      <SharingReview entry={post} path={getPostUrl(post)} />}
+  </Fragment>
   <Content />
 </PostLayout>

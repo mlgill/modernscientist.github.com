@@ -116,6 +116,16 @@ Note content in Markdown...
 
 ## Optional Buffer sharing
 
+Run `npm run review -- src/content/writing/example.md` with the entry's actual
+filename (or a file under `src/content/notes/`). Open it from Writing or Lab Notes on the local site.
+Edit the messages, select destinations and save. The panel saves only selected
+messages and the reviewed path in one `sharing` frontmatter line. These become
+public with the article. Restart the review after editing the file and save again if its title or URL changed.
+
+Saving does not publish. On first publication, each approved message gets the
+canonical link on a new line. No saved selections or a changed path means no
+sharing. LinkedIn receives Writing only. Later edits do not trigger posts.
+
 Sharing is off unless `BUFFER_MODE` is `dry-run` or `live`. Set variables in
 Netlify for production only, available to Functions. Keep the API key out of
 source and public variables.
@@ -125,12 +135,11 @@ baseline without sharing. The handler checks the deploy and commit against
 the public, uncached `/publications.json`. A rebuild or gap in build history (including
 a cleared build cache) can skip new articles to avoid sharing older ones.
 
-- `dry-run` logs proposed titles and links for both Writing and Lab Notes.
+- `dry-run` logs selected messages and links for both Writing and Lab Notes.
   It ignores section settings and never contacts Buffer.
 - `live` requires `BUFFER_SECTIONS` (`posts`, `notes`, or `posts,notes`),
-  `BUFFER_API_KEY` and the two distinct channel IDs (`BUFFER_X_ID` and
-  `BUFFER_MASTODON_ID`). It requests immediate sharing
-  of each selected new article's title and canonical link.
+  `BUFFER_API_KEY` and three distinct channel IDs (`BUFFER_X_ID`,
+  `BUFFER_MASTODON_ID` and `BUFFER_LINKEDIN_ID`). It requests immediate sharing.
 
 Check Netlify's `on-deploy` logs for skips and failures and the
 `publications-live` Blobs store for per-channel results. Confirm delivery in

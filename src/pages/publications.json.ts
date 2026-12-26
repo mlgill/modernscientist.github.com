@@ -8,8 +8,8 @@ export async function GET() {
     commit: process.env.COMMIT_REF,
     previous: process.env.CACHED_COMMIT_REF,
     articles: [
-      ...writing.map(post => ({ source: post.id, path: getPostUrl(post), title: post.data.title })),
-      ...notes.map(note => ({ source: note.id, path: getNoteUrl(note), title: note.data.title })),
+      ...writing.map(post => ({ source: post.id, path: getPostUrl(post), title: post.data.title, sharing: post.data.sharing })),
+      ...notes.map(note => ({ source: note.id, path: getNoteUrl(note), title: note.data.title, sharing: note.data.sharing })),
     ],
   });
 }

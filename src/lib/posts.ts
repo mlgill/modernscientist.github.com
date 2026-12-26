@@ -3,13 +3,13 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 export type WritingEntry = CollectionEntry<'writing'>;
 export type NoteEntry = CollectionEntry<'notes'>;
 
-export async function getPublishedWriting(): Promise<WritingEntry[]> {
-  const posts = await getCollection('writing', ({ data }) => !data.draft);
+export async function getPublishedWriting(reviewFile?: string): Promise<WritingEntry[]> {
+  const posts = await getCollection('writing', ({ data, filePath }) => !data.draft || (!!reviewFile && filePath === reviewFile));
   return posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 
-export async function getPublishedNotes(): Promise<NoteEntry[]> {
-  const notes = await getCollection('notes', ({ data }) => !data.draft);
+export async function getPublishedNotes(reviewFile?: string): Promise<NoteEntry[]> {
+  const notes = await getCollection('notes', ({ data, filePath }) => !data.draft || (!!reviewFile && filePath === reviewFile));
   return notes.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 
