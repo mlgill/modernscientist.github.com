@@ -29,7 +29,7 @@ First, an underlined version of each required glyph, including the space, is add
 
 When the sentence is typed, the text engine first maps the characters to ordinary glyphs. It finds the sequence for “in order to” and GSUB swaps just those eleven glyphs for their underlined versions. “We left early” and “catch the train” stay as they were. If the final “o” in “in order to” is deleted, the sequence no longer matches and the underline disappears.
 
-<link rel="stylesheet" href="/slop-sleuth/demo.css">
+<link rel="stylesheet" href="/slop-sleuth/demo.css?v=5dd746d6e5fb">
 
 <figure class="lab" id="glyphs"><div class="cap">One sentence · two sets of glyphs</div><div class="sample"><div><small>Marks off · ordinary glyphs</small><span class="face">We left early in order to catch the train.</span></div><div><small>Marks on · only the match changes</small><span class="face flagged">We left early in order to catch the train.</span></div></div></figure>
 
@@ -120,4 +120,4 @@ The last line registers the server with Claude Code, and `codex mcp add slop-sle
 
 I have a few more experiments in mind for the font. Stay tuned!
 
-<script src="/slop-sleuth/demo.js"></script>
+<script src="/slop-sleuth/demo.js?v=990d09acaccf"></script>
