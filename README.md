@@ -117,10 +117,10 @@ Note content in Markdown...
 ## Optional Buffer sharing
 
 Run `npm run review -- src/content/writing/example.md` with the entry's actual
-filename (or a file under `src/content/notes/`). Open it from the local site.
+filename (or a file under `src/content/notes/`). Open it from Writing or Lab Notes on the local site.
 Edit the messages, select destinations and save. The panel saves only selected
 messages and the reviewed path in one `sharing` frontmatter line. These become
-public with the article. Save again after changing the title or URL.
+public with the article. Restart the review after editing the file and save again if its title or URL changed.
 
 Saving does not publish. On first publication, each approved message gets the
 canonical link on a new line. No saved selections or a changed path means no

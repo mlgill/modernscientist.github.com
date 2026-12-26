@@ -103,7 +103,7 @@ const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, Astro.site).to
             Archive
           </a>
           <details id="rss-menu" class="relative pb-0.5" style="color: var(--muted);">
-            <summary class="flex items-center gap-1 cursor-pointer transition hover:opacity-80" aria-label="Subscribe via RSS">
+            <summary class="flex list-none [&::-webkit-details-marker]:hidden items-center gap-1 cursor-pointer transition hover:opacity-80" aria-label="Subscribe via RSS">
               RSS
               <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                 <path d="M2 4l4 4 4-4" />

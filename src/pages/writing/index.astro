@@ -8,7 +8,7 @@ import {
   getExcerpt,
 } from '../../lib/posts';
 
-const posts = await getPublishedWriting();
+const posts = await getPublishedWriting(import.meta.env.DEV ? process.env.REVIEW_FILE : undefined);
 const notebookCount = posts.filter((p) => Boolean(p.data.notebook)).length;
 
 const tagCounts = new Map<string, number>();

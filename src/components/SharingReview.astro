@@ -8,7 +8,7 @@ interface Props {
 const { entry, path } = Astro.props;
 const article = entry.collection === 'writing';
 const networks = article ? ['X', 'Mastodon', 'LinkedIn'] as const : ['X', 'Mastodon'] as const;
-const saved = entry.data.sharing?.path === path ? entry.data.sharing : undefined;
+const saved = entry.data.sharing;
 const message = `New ${article ? 'article' : 'note'} on modernscientist: “${entry.data.title}”`;
 const link = new URL(path, Astro.site).href;
 ---
@@ -36,7 +36,7 @@ const link = new URL(path, Astro.site).href;
   ))}
   <div class="flex flex-wrap gap-3 mt-5 items-center text-sm">
     <button type="submit" class="cursor-pointer rounded-lg px-4 py-2 font-semibold" style="background:var(--ink);color:var(--bg)">Save sharing choices</button>
-    <span role="status">{saved ? 'Choices saved.' : 'No choices saved yet.'}</span>
+    <span role="status">{saved && saved.path !== path ? 'Link changed. Review and save again.' : saved ? 'Choices saved.' : 'No choices saved yet.'}</span>
   </div>
   <p class="mt-2 text-xs" style="color:var(--muted)">Saving updates the Markdown file. It won’t publish or send anything.</p>
 </form>
