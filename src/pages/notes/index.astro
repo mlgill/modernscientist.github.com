@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPublishedNotes, getNoteUrl, formatDate, slugifyTag } from '../../lib/posts';
 
-const notes = await getPublishedNotes();
+const notes = await getPublishedNotes(import.meta.env.DEV ? process.env.REVIEW_FILE : undefined);
 const renderedNotes = await Promise.all(
   notes.map(async (note) => {
     const { Content } = await render(note);
