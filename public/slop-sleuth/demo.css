@@ -4,6 +4,8 @@
 .lab small,.lab figcaption{display:block;font-style:normal;font-size:.92rem;line-height:1.5;color:inherit;text-align:left;margin:8px 0 0}
 .lab .face{display:block;font:normal clamp(21px,3vw,31px)/1.65 MeterOff,serif;letter-spacing:normal;white-space:pre-wrap;overflow-wrap:anywhere}
 .lab .flagged{font-feature-settings:"ss03" 1}
+/* Refresh the color glyphs on iOS Safari when the page theme changes. */
+.dark .lab .flagged{font-palette:dark}
 .lab .tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px}
 .lab .sample>div{margin-bottom:12px}
 .lab textarea,.lab select,.lab button{border:1px solid #8889;border-radius:7px;padding:7px 10px;background:transparent;color:inherit;font:inherit}
