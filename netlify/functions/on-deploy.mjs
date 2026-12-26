@@ -59,10 +59,10 @@ export async function publish({ deploy, site }, env, request, openStore) {
 
   const sections = live ? env.BUFFER_SECTIONS?.split(',').map(value => value.trim()) : ['posts', 'notes'];
   const channels = {
-    X: env.BUFFER_X_ID, Mastodon: env.BUFFER_MASTODON_ID, LinkedIn: env.BUFFER_LINKEDIN_ID,
+    X: env.BUFFER_X_ID, Mastodon: env.BUFFER_MASTODON_ID,
   };
   const ids = Object.values(channels);
-  if (live && (!env.BUFFER_API_KEY || ids.some(id => !id?.trim()) || new Set(ids).size !== 3 ||
+  if (live && (!env.BUFFER_API_KEY || ids.some(id => !id?.trim()) || new Set(ids).size !== ids.length ||
       !sections?.every(section => ['posts', 'notes'].includes(section)))) {
     throw Error('Incomplete Buffer settings');
   }

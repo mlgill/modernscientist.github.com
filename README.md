@@ -128,8 +128,8 @@ a cleared build cache) can skip new articles to avoid sharing older ones.
 - `dry-run` logs proposed titles and links for both Writing and Lab Notes.
   It ignores section settings and never contacts Buffer.
 - `live` requires `BUFFER_SECTIONS` (`posts`, `notes`, or `posts,notes`),
-  `BUFFER_API_KEY` and all three distinct channel IDs (`BUFFER_X_ID`,
-  `BUFFER_MASTODON_ID`, `BUFFER_LINKEDIN_ID`). It requests immediate sharing
+  `BUFFER_API_KEY` and the two distinct channel IDs (`BUFFER_X_ID` and
+  `BUFFER_MASTODON_ID`). It requests immediate sharing
   of each selected new article's title and canonical link.
 
 Check Netlify's `on-deploy` logs for skips and failures and the
