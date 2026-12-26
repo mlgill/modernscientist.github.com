@@ -137,7 +137,7 @@ loaded.then(ok=>{
  new ResizeObserver(([entry])=>{
    if(lastWidth!==entry.contentRect.width){lastWidth=entry.contentRect.width;render()}
  }).observe(el('plain').parentElement);
- matchMedia('(prefers-color-scheme: dark)').addEventListener('change',render);
+ new MutationObserver(render).observe(document.documentElement,{attributeFilter:['class']});
  draft.oninput=profile.onchange=render;
  el('restore').onclick=()=>{draft.value=draft.defaultValue;profile.selectedIndex=0;render()};
  render();
